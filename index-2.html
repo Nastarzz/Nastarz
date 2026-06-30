@@ -1,0 +1,1978 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#0B0620" />
+<link rel="manifest" href="/manifest.webmanifest" />
+<link rel="icon" type="image/svg+xml" href="/icon.svg" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Nastarz" />
+<meta name="mobile-web-app-capable" content="yes" />
+<title>Nastarz</title>
+<style>
+  html, body, #root { margin: 0; padding: 0; height: 100%; background: #0B0620; }
+  * { box-sizing: border-box; }
+</style>
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" data-type="module">
+const { useState, useEffect, useRef } = React;
+
+
+
+/* ═══ TOKENS ═══════════════════════════════════════════════════════════════ */
+const T = {
+  bg0: "#0B0620", bg1: "#150A33", glass: "rgba(140,100,255,0.10)",
+  cyan: "#3DEBFF", magenta: "#FF5AD6", violet: "#A878FF", lime: "#6BFFA8",
+  amber: "#FFC15C", red: "#FF6B86", muted: "#9A90BC", white: "#F7F4FF",
+  border: "rgba(170,120,255,0.26)",
+  font: "'Plus Jakarta Sans', -apple-system, sans-serif",
+  display: "'Orbitron', 'Arial Black', sans-serif",
+};
+const GRAD = "linear-gradient(120deg,#3DEBFF 0%,#A878FF 50%,#FF5AD6 100%)";
+const GRAD_BTN = "linear-gradient(120deg,#3DEBFF 0%,#A878FF 55%,#FF5AD6 100%)";
+const CATS = ["🏖️ Vacation", "🚗 Car", "📈 Investing", "🛡️ Emergency", "📚 Education", "💼 Business", "🏠 Property", "✨ Other"];
+const EXP_CATS = ["🍔 Food", "🏠 Rent", "🚙 Transport", "🎮 Fun", "💡 Bills", "🛒 Shopping", "💊 Health", "✨ Other"];
+
+/* ═══ I18N ═════════════════════════════════════════════════════════════════ */
+const LANGS = [
+  { code: "en", label: "English", flag: "🇬🇧" },
+  { code: "ro", label: "Română", flag: "🇷🇴" },
+  { code: "es", label: "Español", flag: "🇪🇸" },
+  { code: "fr", label: "Français", flag: "🇫🇷" },
+];
+
+const STR = {
+  tagline:        { en: "Money goals, minus the guesswork.", ro: "Obiective financiare, fără ghicit.", es: "Metas de dinero, sin adivinanzas.", fr: "Objectifs financiers, sans deviner." },
+  heroBody:       { en: "Set a real target. Track every dollar toward it. Get a day-by-day plan built around your job and your life, plus a coach that actually knows your numbers.", ro: "Stabilește o țintă reală. Urmărește fiecare ban spre ea. Primește un plan zi-cu-zi construit în jurul muncii și vieții tale, plus un antrenor care îți știe cifrele.", es: "Fija una meta real. Sigue cada dólar hacia ella. Obtén un plan diario hecho a tu trabajo y tu vida, más un coach que conoce tus números.", fr: "Fixez une vraie cible. Suivez chaque euro. Obtenez un plan jour par jour adapté à votre travail et votre vie, plus un coach qui connaît vos chiffres." },
+  feat1t: { en: "Goals that mean something", ro: "Obiective care contează", es: "Metas que importan", fr: "Des objectifs qui comptent" },
+  feat1d: { en: "Not just saving. Saving for the car, the trip, the freedom.", ro: "Nu doar a economisi. Economisești pentru mașină, călătorie, libertate.", es: "No solo ahorrar. Ahorrar para el coche, el viaje, la libertad.", fr: "Pas juste épargner. Épargner pour la voiture, le voyage, la liberté." },
+  feat2t: { en: "A plan you can act on", ro: "Un plan pe care îl poți urma", es: "Un plan accionable", fr: "Un plan que vous pouvez suivre" },
+  feat2d: { en: "Concrete daily steps, checked off as you go.", ro: "Pași zilnici concreți, bifați pe parcurs.", es: "Pasos diarios concretos, marcados a medida que avanzas.", fr: "Des étapes quotidiennes concrètes, cochées au fur et à mesure." },
+  feat3t: { en: "A coach in your pocket", ro: "Un antrenor în buzunar", es: "Un coach en tu bolsillo", fr: "Un coach dans votre poche" },
+  feat3d: { en: "Honest, specific advice tuned to your situation.", ro: "Sfaturi oneste și specifice, adaptate situației tale.", es: "Consejos honestos y específicos para tu situación.", fr: "Des conseils honnêtes et précis adaptés à votre situation." },
+  getStarted:     { en: "Get Started →", ro: "Începe →", es: "Comenzar →", fr: "Commencer →" },
+  aboutYou:       { en: "First, a little about you", ro: "Întâi, câte ceva despre tine", es: "Primero, algo sobre ti", fr: "D'abord, parlez-nous de vous" },
+  aboutYouSub:    { en: "This is what makes your plan and tips personal instead of generic. It stays on your device.", ro: "Asta face planul și sfaturile personale, nu generice. Rămâne pe dispozitivul tău.", es: "Esto hace que tu plan y consejos sean personales, no genéricos. Se queda en tu dispositivo.", fr: "C'est ce qui rend votre plan et vos conseils personnels plutôt que génériques. Tout reste sur votre appareil." },
+  yourName:       { en: "Your Name", ro: "Numele Tău", es: "Tu Nombre", fr: "Votre Nom" },
+  namePh:         { en: "What should we call you?", ro: "Cum să-ți spunem?", es: "¿Cómo te llamamos?", fr: "Comment vous appeler ?" },
+  age:            { en: "Age", ro: "Vârstă", es: "Edad", fr: "Âge" },
+  whatYouDo:      { en: "What You Do", ro: "Ce Faci", es: "A Qué Te Dedicas", fr: "Votre Métier" },
+  jobPh:          { en: "e.g. Military, nurse, freelancer...", ro: "ex. Militar, asistent, freelancer...", es: "ej. Militar, enfermero, freelancer...", fr: "ex. Militaire, infirmier, freelance..." },
+  skills:         { en: "Skills & Interests (optional)", ro: "Aptitudini și Interese (opțional)", es: "Habilidades e Intereses (opcional)", fr: "Compétences et Intérêts (optionnel)" },
+  skillsPh:       { en: "e.g. fitness, coding, photography...", ro: "ex. fitness, programare, fotografie...", es: "ej. fitness, programación, fotografía...", fr: "ex. fitness, code, photographie..." },
+  skillsHint:     { en: "The more the coach knows, the sharper its money ideas get.", ro: "Cu cât antrenorul știe mai multe, cu atât ideile lui sunt mai bune.", es: "Cuanto más sabe el coach, mejores son sus ideas.", fr: "Plus le coach en sait, plus ses idées sont précises." },
+  finances:       { en: "Finances (optional)", ro: "Finanțe (opțional)", es: "Finanzas (opcional)", fr: "Finances (optionnel)" },
+  financesHint:   { en: "All optional — but the more you add, the more precise your plan and coach become.", ro: "Toate opționale — dar cu cât adaugi mai multe, cu atât planul și antrenorul devin mai precise.", es: "Todo opcional — cuanto más añadas, más preciso será tu plan.", fr: "Tout est optionnel — plus vous en ajoutez, plus votre plan est précis." },
+  monthlyIncome:  { en: "Monthly income", ro: "Venit lunar", es: "Ingreso mensual", fr: "Revenu mensuel" },
+  fixedCosts:     { en: "Fixed monthly costs", ro: "Cheltuieli fixe lunare", es: "Gastos fijos mensuales", fr: "Charges fixes mensuelles" },
+  fixedCostsHint: { en: "Rent, bills, loan payments...", ro: "Chirie, facturi, rate...", es: "Alquiler, facturas, préstamos...", fr: "Loyer, factures, prêts..." },
+  currentDebt:    { en: "Current debt", ro: "Datorii curente", es: "Deuda actual", fr: "Dette actuelle" },
+  currentSavings: { en: "Current savings", ro: "Economii existente", es: "Ahorros actuales", fr: "Épargne actuelle" },
+  housing:        { en: "Housing", ro: "Locuință", es: "Vivienda", fr: "Logement" },
+  housing_rent:   { en: "Renting", ro: "Cu chirie", es: "Alquiler", fr: "Location" },
+  housing_own:    { en: "Own home", ro: "Proprietar", es: "Propia", fr: "Propriétaire" },
+  housing_family: { en: "With family", ro: "Cu familia", es: "Con familia", fr: "En famille" },
+  dependents:     { en: "People you support", ro: "Persoane în întreținere", es: "Personas a cargo", fr: "Personnes à charge" },
+  risk:           { en: "Risk appetite", ro: "Toleranță la risc", es: "Tolerancia al riesgo", fr: "Tolérance au risque" },
+  risk_low:       { en: "Cautious", ro: "Prudent", es: "Cauto", fr: "Prudent" },
+  risk_mid:       { en: "Balanced", ro: "Echilibrat", es: "Equilibrado", fr: "Équilibré" },
+  risk_high:      { en: "Aggressive", ro: "Agresiv", es: "Agresivo", fr: "Agressif" },
+  experience:     { en: "Money experience", ro: "Experiență financiară", es: "Experiencia financiera", fr: "Expérience financière" },
+  exp_beginner:   { en: "Beginner", ro: "Începător", es: "Principiante", fr: "Débutant" },
+  exp_some:       { en: "Some", ro: "Medie", es: "Media", fr: "Moyenne" },
+  exp_pro:        { en: "Experienced", ro: "Avansat", es: "Avanzada", fr: "Avancée" },
+  avoidLabel:     { en: "Things to avoid", ro: "Ce vrei să eviți", es: "Qué evitar", fr: "À éviter" },
+  avoidPh:        { en: "e.g. no new loans, no crypto...", ro: "ex. fără credite noi, fără crypto...", es: "ej. sin préstamos, sin cripto...", fr: "ex. pas de crédit, pas de crypto..." },
+  continue:       { en: "Continue →", ro: "Continuă →", es: "Continuar →", fr: "Continuer →" },
+  firstGoal:      { en: "Set your first goal", ro: "Stabilește primul obiectiv", es: "Fija tu primera meta", fr: "Définissez votre premier objectif" },
+  newGoal:        { en: "New goal", ro: "Obiectiv nou", es: "Nueva meta", fr: "Nouvel objectif" },
+  workingToward:  { en: "What are you working toward?", ro: "Spre ce lucrezi?", es: "¿Hacia qué trabajas?", fr: "Vers quoi travaillez-vous ?" },
+  goalTitle:      { en: "Goal Title", ro: "Titlu Obiectiv", es: "Título de la Meta", fr: "Titre de l'Objectif" },
+  goalTitlePh:    { en: "e.g. Buy a car, Tokyo trip...", ro: "ex. Cumpără o mașină, Excursie Tokyo...", es: "ej. Comprar un coche, Viaje a Tokio...", fr: "ex. Acheter une voiture, Voyage à Tokyo..." },
+  targetAmount:   { en: "Target Amount", ro: "Suma Țintă", es: "Cantidad Objetivo", fr: "Montant Cible" },
+  targetDate:     { en: "Target Date", ro: "Data Țintă", es: "Fecha Objetivo", fr: "Date Cible" },
+  focusAreas:     { en: "Focus Areas — pick up to 2", ro: "Zone de Focus — alege max 2", es: "Áreas de Enfoque — elige hasta 2", fr: "Domaines clés — choisissez-en 2" },
+  startTracking:  { en: "Start Tracking →", ro: "Începe Urmărirea →", es: "Empezar →", fr: "Commencer le suivi →" },
+  createGoal:     { en: "Create Goal", ro: "Creează Obiectiv", es: "Crear Meta", fr: "Créer l'Objectif" },
+  cancel:         { en: "Cancel", ro: "Anulează", es: "Cancelar", fr: "Annuler" },
+  hey:            { en: "Hey", ro: "Salut", es: "Hola", fr: "Salut" },
+  remaining:      { en: "Remaining", ro: "Rămas", es: "Restante", fr: "Restant" },
+  daysLeft:       { en: "Days Left", ro: "Zile Rămase", es: "Días Restantes", fr: "Jours Restants" },
+  needDay:        { en: "Need/Day", ro: "Necesar/Zi", es: "Por Día", fr: "Par Jour" },
+  toGoal:         { en: "to goal", ro: "spre obiectiv", es: "a la meta", fr: "vers l'objectif" },
+  netWorth:       { en: "Net Worth", ro: "Avere Netă", es: "Patrimonio", fr: "Valeur Nette" },
+  streak:         { en: "Streak", ro: "Serie", es: "Racha", fr: "Série" },
+  day:            { en: "day", ro: "zi", es: "día", fr: "jour" },
+  days:           { en: "days", ro: "zile", es: "días", fr: "jours" },
+  inOut:          { en: "in", ro: "intrări", es: "entra", fr: "entrées" },
+  buildPlan:      { en: "Build My Action Plan", ro: "Creează Planul Meu", es: "Crear Mi Plan", fr: "Créer Mon Plan" },
+  openPlan:       { en: "Open My Program", ro: "Deschide Programul", es: "Abrir Mi Programa", fr: "Ouvrir Mon Programme" },
+  progressTime:   { en: "Progress Over Time", ro: "Progres în Timp", es: "Progreso en el Tiempo", fr: "Progrès dans le Temps" },
+  aiTips:         { en: "AI Coach Tips", ro: "Sfaturi de la Antrenor", es: "Consejos del Coach IA", fr: "Conseils du Coach IA" },
+  personalized:   { en: "Personalized", ro: "Personalizat", es: "Personalizado", fr: "Personnalisé" },
+  tipsIntro:      { en: "Advice based on this goal, your progress, and who you are.", ro: "Sfaturi bazate pe obiectiv, progres și cine ești.", es: "Consejos según esta meta, tu progreso y quién eres.", fr: "Conseils basés sur cet objectif, votre progrès et qui vous êtes." },
+  getTips:        { en: "✨ Get Tips for This Goal", ro: "✨ Sfaturi pentru Acest Obiectiv", es: "✨ Consejos para Esta Meta", fr: "✨ Conseils pour Cet Objectif" },
+  generating:     { en: "⏳ Generating…", ro: "⏳ Se generează…", es: "⏳ Generando…", fr: "⏳ Génération…" },
+  refresh:        { en: "↻ Refresh", ro: "↻ Reîmprospătează", es: "↻ Actualizar", fr: "↻ Actualiser" },
+  recentExp:      { en: "Recent Expenses", ro: "Cheltuieli Recente", es: "Gastos Recientes", fr: "Dépenses Récentes" },
+  incomeLog:      { en: "Income Log", ro: "Jurnal Venituri", es: "Registro de Ingresos", fr: "Journal des Revenus" },
+  hide:           { en: "▲ Hide", ro: "▲ Ascunde", es: "▲ Ocultar", fr: "▲ Masquer" },
+  noIncome:       { en: "No income logged yet", ro: "Niciun venit înregistrat", es: "Sin ingresos aún", fr: "Aucun revenu enregistré" },
+  logIncome:      { en: "Log Income", ro: "Adaugă Venit", es: "Registrar Ingreso", fr: "Ajouter un Revenu" },
+  income:         { en: "+ Income", ro: "+ Venit", es: "+ Ingreso", fr: "+ Revenu" },
+  expense:        { en: "− Expense", ro: "− Cheltuială", es: "− Gasto", fr: "− Dépense" },
+  source:         { en: "Source", ro: "Sursă", es: "Fuente", fr: "Source" },
+  sourcePh:       { en: "e.g. Salary, Freelance...", ro: "ex. Salariu, Freelance...", es: "ej. Salario, Freelance...", fr: "ex. Salaire, Freelance..." },
+  amount:         { en: "Amount", ro: "Sumă", es: "Cantidad", fr: "Montant" },
+  date:           { en: "Date", ro: "Dată", es: "Fecha", fr: "Date" },
+  category:       { en: "Category", ro: "Categorie", es: "Categoría", fr: "Catégorie" },
+  addIncomeBtn:   { en: "Add Income ✓", ro: "Adaugă Venit ✓", es: "Añadir Ingreso ✓", fr: "Ajouter Revenu ✓" },
+  whatFor:        { en: "What for", ro: "Pentru ce", es: "Para qué", fr: "Pour quoi" },
+  expPh:          { en: "e.g. Groceries, Gas, Rent...", ro: "ex. Mâncare, Benzină, Chirie...", es: "ej. Comida, Gasolina, Alquiler...", fr: "ex. Courses, Essence, Loyer..." },
+  addExpenseBtn:  { en: "Add Expense ✓", ro: "Adaugă Cheltuială ✓", es: "Añadir Gasto ✓", fr: "Ajouter Dépense ✓" },
+  keep:           { en: "Keep", ro: "Păstrează", es: "Mantener", fr: "Garder" },
+  delete:         { en: "Delete", ro: "Șterge", es: "Eliminar", fr: "Supprimer" },
+  delGoalTitle:   { en: "Delete this goal?", ro: "Ștergi acest obiectiv?", es: "¿Eliminar esta meta?", fr: "Supprimer cet objectif ?" },
+  delGoalBody:    { en: "This removes the goal, its income log, and its action plan. This can't be undone.", ro: "Asta șterge obiectivul, jurnalul și planul. Nu se poate anula.", es: "Esto elimina la meta, su registro y su plan. No se puede deshacer.", fr: "Cela supprime l'objectif, son journal et son plan. Irréversible." },
+  achievements:   { en: "Achievements", ro: "Realizări", es: "Logros", fr: "Réalisations" },
+  unlocked:       { en: "unlocked", ro: "deblocate", es: "desbloqueados", fr: "débloqués" },
+  achUnlocked:    { en: "Achievement Unlocked", ro: "Realizare Deblocată", es: "Logro Desbloqueado", fr: "Réalisation Débloquée" },
+  coach:          { en: "AI Coach", ro: "Antrenor AI", es: "Coach IA", fr: "Coach IA" },
+  coachKnows:     { en: "Knows your full picture", ro: "Îți știe situația completă", es: "Conoce tu situación", fr: "Connaît votre situation" },
+  askCoach:       { en: "Ask your coach…", ro: "Întreabă antrenorul…", es: "Pregunta a tu coach…", fr: "Demandez à votre coach…" },
+  thinking:       { en: "Coach is thinking…", ro: "Antrenorul se gândește…", es: "El coach está pensando…", fr: "Le coach réfléchit…" },
+  actionPlan:     { en: "Action Plan", ro: "Plan de Acțiune", es: "Plan de Acción", fr: "Plan d'Action" },
+  buildProgram:   { en: "⚡ Build My Program", ro: "⚡ Creează Programul", es: "⚡ Crear Mi Programa", fr: "⚡ Créer Mon Programme" },
+  tasksDone:      { en: "tasks done", ro: "sarcini făcute", es: "tareas hechas", fr: "tâches faites" },
+  theAnalysis:    { en: "The Analysis", ro: "Analiza", es: "El Análisis", fr: "L'Analyse" },
+  nextDays:       { en: "Generate Next 7 Days", ro: "Generează Următoarele 7 Zile", es: "Generar Próximos 7 Días", fr: "Générer les 7 Prochains Jours" },
+  programTitle:   { en: "Your personal day-by-day program", ro: "Programul tău zi cu zi", es: "Tu programa día a día", fr: "Votre programme jour par jour" },
+  language:       { en: "Language", ro: "Limbă", es: "Idioma", fr: "Langue" },
+  profile:        { en: "Profile", ro: "Profil", es: "Perfil", fr: "Profil" },
+  editProfile:    { en: "Edit Profile", ro: "Editează Profilul", es: "Editar Perfil", fr: "Modifier le Profil" },
+  save:           { en: "Save Changes", ro: "Salvează", es: "Guardar", fr: "Enregistrer" },
+  spendingTitle:  { en: "Spending Breakdown", ro: "Defalcare Cheltuieli", es: "Desglose de Gastos", fr: "Répartition des Dépenses" },
+  spendingSub:    { en: "Where your money goes", ro: "Unde se duc banii tăi", es: "A dónde va tu dinero", fr: "Où va votre argent" },
+  noSpending:     { en: "No expenses logged yet. Tap + to start tracking where your money goes.", ro: "Nicio cheltuială încă. Apasă + pentru a urmări unde se duc banii.", es: "Sin gastos aún. Toca + para empezar a rastrear tu dinero.", fr: "Aucune dépense. Appuyez sur + pour suivre votre argent." },
+  analyzeSpending:{ en: "🔍 Analyze My Spending", ro: "🔍 Analizează Cheltuielile", es: "🔍 Analizar Mis Gastos", fr: "🔍 Analyser Mes Dépenses" },
+  spendingAdvice: { en: "Spending Advice", ro: "Sfaturi Cheltuieli", es: "Consejos de Gastos", fr: "Conseils Dépenses" },
+  currency:       { en: "Currency", ro: "Monedă", es: "Moneda", fr: "Devise" },
+  sound:          { en: "Sound", ro: "Sunet", es: "Sonido", fr: "Son" },
+  soundOn:        { en: "Sound on", ro: "Sunet pornit", es: "Sonido activado", fr: "Son activé" },
+  soundOff:       { en: "Sound off", ro: "Sunet oprit", es: "Sonido apagado", fr: "Son coupé" },
+  avatar:         { en: "Avatar", ro: "Avatar", es: "Avatar", fr: "Avatar" },
+  chooseAvatar:   { en: "Choose Avatar", ro: "Alege Avatar", es: "Elige Avatar", fr: "Choisir un Avatar" },
+  lockedAvatar:   { en: "Unlock via achievements", ro: "Deblochează prin realizări", es: "Desbloquea con logros", fr: "Débloquez via les réalisations" },
+  unlocks:        { en: "Unlocks with", ro: "Se deblochează cu", es: "Se desbloquea con", fr: "Se débloque avec" },
+};
+const tr = (key, lang) => (STR[key] && (STR[key][lang] || STR[key].en)) || key;
+
+// Build a labeled financial-profile string for AI prompts (only includes filled fields).
+const profileContext = (u) => {
+  const parts = [];
+  const cur = (CURRENCIES[CUR] || {}).code || "USD";
+  if (u.monthlyIncome) parts.push(`monthly income ~${u.monthlyIncome} ${cur}`);
+  if (u.fixedCosts) parts.push(`fixed monthly costs ~${u.fixedCosts} ${cur}`);
+  if (u.debt) parts.push(`current debt ~${u.debt} ${cur}`);
+  if (u.savings) parts.push(`existing savings ~${u.savings} ${cur}`);
+  if (u.housing) parts.push(`housing: ${u.housing}`);
+  if (u.dependents) parts.push(`${u.dependents} dependents`);
+  if (u.risk) parts.push(`risk appetite: ${u.risk}`);
+  if (u.experience) parts.push(`money experience: ${u.experience}`);
+  if (u.avoid) parts.push(`wants to avoid: ${u.avoid}`);
+  return parts.length ? `Financial profile: ${parts.join(", ")}.` : "";
+};
+
+const CURRENCIES = {
+  USD: { code: "USD", locale: "en-US", flag: "🇺🇸", label: "USD ($)" },
+  EUR: { code: "EUR", locale: "de-DE", flag: "🇪🇺", label: "EUR (€)" },
+  RON: { code: "RON", locale: "ro-RO", flag: "🇷🇴", label: "RON (lei)" },
+};
+let CUR = "USD";
+// Conversion rates relative to USD base. Updated live when possible; these are fallbacks.
+let RATES = { USD: 1, EUR: 0.92, RON: 4.57 };
+const setCurrency = (c) => { if (CURRENCIES[c]) CUR = c; };
+const curSymbol = () => ({ USD: "$", EUR: "€", RON: "lei" }[CUR] || "$");
+// All stored amounts are in USD base; convert for display.
+const $$ = (n) => {
+  const cfg = CURRENCIES[CUR] || CURRENCIES.USD;
+  const rate = RATES[CUR] || 1;
+  return new Intl.NumberFormat(cfg.locale, { style: "currency", currency: cfg.code, maximumFractionDigits: 0 }).format((n || 0) * rate);
+};
+// Fetch live USD-based rates (frankfurter.app: free, no key). Falls back silently.
+const fetchRates = async () => {
+  try {
+    const res = await fetch("https://api.frankfurter.app/latest?from=USD&to=EUR,RON");
+    if (!res.ok) throw new Error("rates");
+    const data = await res.json();
+    if (data?.rates) RATES = { USD: 1, EUR: data.rates.EUR || RATES.EUR, RON: data.rates.RON || RATES.RON };
+    return true;
+  } catch (e) { return false; }
+};
+// Convert a user-entered amount (in current display currency) back to USD base for storage.
+const toBase = (n) => (parseFloat(n) || 0) / (RATES[CUR] || 1);
+const daysLeft = (d) => Math.max(0, Math.ceil((new Date(d) - Date.now()) / 86400000));
+const today = () => new Date().toISOString().slice(0, 10);
+
+/* ═══ SOUND ENGINE (Web Audio, synthesized — no files) ═════════════════════ */
+let SOUND_ON = true;
+const setSoundOn = (v) => { SOUND_ON = v; };
+let _actx = null;
+const _ctx = () => {
+  if (typeof window === "undefined") return null;
+  if (!_actx) { try { _actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } }
+  if (_actx.state === "suspended") { try { _actx.resume(); } catch (e) {} }
+  return _actx;
+};
+const _tone = (ctx, freq, start, dur, type = "sine", vol = 0.18) => {
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type; o.frequency.value = freq;
+  o.connect(g); g.connect(ctx.destination);
+  const t = ctx.currentTime + start;
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(vol, t + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.start(t); o.stop(t + dur + 0.02);
+};
+// pitch glide — for boings, swoops, slides
+const _glide = (ctx, f1, f2, start, dur, type = "sine", vol = 0.18) => {
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type;
+  o.connect(g); g.connect(ctx.destination);
+  const t = ctx.currentTime + start;
+  o.frequency.setValueAtTime(f1, t);
+  o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(vol, t + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.start(t); o.stop(t + dur + 0.02);
+};
+const SFX = {
+  // coins + cheerful pop upward — money in!
+  income: (ctx) => {
+    _tone(ctx, 784, 0, 0.08, "square", 0.13);
+    _tone(ctx, 1047, 0.07, 0.09, "square", 0.13);
+    _tone(ctx, 1568, 0.15, 0.14, "triangle", 0.14);
+  },
+  // playful descending "wah-wah" boing — money out
+  expense: (ctx) => {
+    _glide(ctx, 500, 180, 0, 0.28, "sawtooth", 0.12);
+    _tone(ctx, 160, 0.22, 0.12, "sine", 0.12);
+  },
+  // springy bubble pop — task done
+  task: (ctx) => {
+    _glide(ctx, 400, 900, 0, 0.10, "sine", 0.14);
+    _tone(ctx, 1200, 0.08, 0.06, "triangle", 0.10);
+  },
+  // bouncy happy jingle — achievement (Duolingo-ish)
+  achievement: (ctx) => {
+    [659, 880, 1047, 1319].forEach((f, i) => _tone(ctx, f, i * 0.10, 0.18, "square", 0.13));
+    _glide(ctx, 1319, 1760, 0.40, 0.22, "triangle", 0.14);
+  },
+  // big victory fanfare with a final boing-up — goal reached
+  goal: (ctx) => {
+    [523, 659, 784, 1047].forEach((f, i) => _tone(ctx, f, i * 0.09, 0.20, "square", 0.14));
+    _tone(ctx, 1319, 0.36, 0.35, "triangle", 0.16);
+    _glide(ctx, 1047, 2093, 0.50, 0.3, "triangle", 0.14);
+  },
+};
+const playSound = (name) => {
+  if (!SOUND_ON) return;
+  const ctx = _ctx(); if (!ctx || !SFX[name]) return;
+  try { SFX[name](ctx); } catch (e) {}
+};
+
+/* ═══ PERSISTENCE (safe — degrades gracefully in sandbox) ══════════════════ */
+const KEY = "apex_state_v4";
+const saveState = (s) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} };
+const loadState = () => { try { const r = localStorage.getItem(KEY); return r ? JSON.parse(r) : null; } catch (e) { return null; } };
+
+/* ═══ ACHIEVEMENTS DEFINITIONS ═════════════════════════════════════════════ */
+const ACHIEVEMENTS = [
+  // — Getting started —
+  { id: "first_income", icon: "🌱", name: "First Step",    desc: "Log your first income",        check: (s) => s.totalIncomeCount >= 1 },
+  { id: "logs10",       icon: "📝", name: "Getting Going", desc: "Log 10 income entries",         check: (s) => s.totalIncomeCount >= 10 },
+  { id: "logs25",       icon: "📚", name: "Record Keeper", desc: "Log 25 income entries",         check: (s) => s.totalIncomeCount >= 25 },
+  { id: "logs50",       icon: "🗂️", name: "Bookkeeper",    desc: "Log 50 income entries",         check: (s) => s.totalIncomeCount >= 50 },
+  { id: "logs100",      icon: "🏛️", name: "Archivist",     desc: "Log 100 income entries",        check: (s) => s.totalIncomeCount >= 100 },
+  // — Streaks —
+  { id: "streak3",      icon: "🔥", name: "On Fire",       desc: "3-day logging streak",          check: (s) => s.streak >= 3 },
+  { id: "streak7",      icon: "⚡", name: "Unstoppable",   desc: "7-day logging streak",          check: (s) => s.streak >= 7 },
+  { id: "streak14",     icon: "🌟", name: "Two Weeks Strong", desc: "14-day logging streak",      check: (s) => s.streak >= 14 },
+  { id: "streak30",     icon: "☄️", name: "Iron Will",     desc: "30-day logging streak",         check: (s) => s.streak >= 30 },
+  { id: "streak60",     icon: "🔱", name: "Relentless",    desc: "60-day logging streak",         check: (s) => s.streak >= 60 },
+  { id: "streak100",    icon: "👑", name: "Centurion",     desc: "100-day logging streak",        check: (s) => s.streak >= 100 },
+  // — Goal progress —
+  { id: "quarter",      icon: "🎯", name: "Quarter Way",   desc: "Hit 25% on any goal",           check: (s) => s.maxPct >= 25 },
+  { id: "half",         icon: "💪", name: "Halfway Hero",  desc: "Hit 50% on any goal",           check: (s) => s.maxPct >= 50 },
+  { id: "threeq",       icon: "🚀", name: "Almost There",  desc: "Hit 75% on any goal",           check: (s) => s.maxPct >= 75 },
+  { id: "complete",     icon: "🏆", name: "Goal Crusher",  desc: "Complete a goal",               check: (s) => s.completedGoals >= 1 },
+  { id: "complete3",    icon: "🥇", name: "Triple Threat", desc: "Complete 3 goals",              check: (s) => s.completedGoals >= 3 },
+  { id: "complete5",    icon: "🎖️", name: "Goal Machine",  desc: "Complete 5 goals",              check: (s) => s.completedGoals >= 5 },
+  // — Goal variety —
+  { id: "goal2",        icon: "🎲", name: "Double Down",   desc: "Run 2 goals at once",           check: (s) => s.goalCount >= 2 },
+  { id: "multi",        icon: "🎰", name: "Diversified",   desc: "Run 3 goals at once",           check: (s) => s.goalCount >= 3 },
+  { id: "goal5",        icon: "🗃️", name: "Empire Builder", desc: "Run 5 goals at once",         check: (s) => s.goalCount >= 5 },
+  // — Net worth —
+  { id: "green",        icon: "🍃", name: "In the Green",  desc: "Positive net worth",            check: (s) => s.netWorth > 0 },
+  { id: "saver1k",      icon: "💵", name: "First Grand",   desc: "Net worth over $1,000",         check: (s) => s.netWorth >= 1000 },
+  { id: "saver5k",      icon: "💴", name: "Stacking Up",   desc: "Net worth over $5,000",         check: (s) => s.netWorth >= 5000 },
+  { id: "saver10k",     icon: "💰", name: "Five Figures",  desc: "Net worth over $10,000",        check: (s) => s.netWorth >= 10000 },
+  { id: "saver25k",     icon: "💎", name: "Serious Money", desc: "Net worth over $25,000",        check: (s) => s.netWorth >= 25000 },
+  { id: "saver100k",    icon: "🏦", name: "Six Figures",   desc: "Net worth over $100,000",       check: (s) => s.netWorth >= 100000 },
+  // — Earnings —
+  { id: "earn1k",       icon: "🪙", name: "Grand Total",   desc: "Earn $1,000 total",             check: (s) => s.grandIncome >= 1000 },
+  { id: "earn10k",      icon: "💸", name: "Earner",        desc: "Earn $10,000 total",            check: (s) => s.grandIncome >= 10000 },
+  { id: "earn50k",      icon: "🤑", name: "Heavy Hitter",  desc: "Earn $50,000 total",            check: (s) => s.grandIncome >= 50000 },
+  { id: "bigday",       icon: "🐋", name: "Whale Day",     desc: "A single income over $1,000",   check: (s) => s.biggestIncome >= 1000 },
+  // — Income streams —
+  { id: "src3",         icon: "🌊", name: "Multi-Stream",  desc: "3 different income sources",    check: (s) => s.uniqueSources >= 3 },
+  { id: "src5",         icon: "🐙", name: "Octopus",       desc: "5 different income sources",    check: (s) => s.uniqueSources >= 5 },
+  // — Expense awareness —
+  { id: "exp1",         icon: "🧾", name: "Eyes Open",     desc: "Log your first expense",        check: (s) => s.expenseCount >= 1 },
+  { id: "exp20",        icon: "🔍", name: "Detail Tracker", desc: "Log 20 expenses",              check: (s) => s.expenseCount >= 20 },
+  { id: "expcats",      icon: "🗉", name: "Full Picture",  desc: "Use 5 expense categories",      check: (s) => s.uniqueExpenseCats >= 5 },
+  // — Timing / fun —
+  { id: "earlybird",    icon: "🌅", name: "Early Bird",    desc: "Log income before 8am",         check: (s) => s.earlyBird },
+  { id: "nightowl",     icon: "🦉", name: "Night Owl",     desc: "Log income after 10pm",         check: (s) => s.nightOwl },
+  // — Action plan —
+  { id: "plan1",        icon: "🧭", name: "Plan in Motion", desc: "Complete a plan task",         check: (s) => s.planTaskCount >= 1 },
+  { id: "plan10",       icon: "🛠️", name: "Executor",      desc: "Complete 10 plan tasks",        check: (s) => s.planTaskCount >= 10 },
+  { id: "plan30",       icon: "🏗️", name: "Master Builder", desc: "Complete 30 plan tasks",       check: (s) => s.planTaskCount >= 30 },
+];
+
+
+/* ═══ SVG CHARACTER AVATARS (hand-drawn, funny) ════════════════════════════ */
+// Reusable face bits
+const Eyes = ({ y = 42, dx = 16, r = 7, look = 0 }) => (
+  <>
+    <circle cx={50 - dx} cy={y} r={r} fill="#fff" />
+    <circle cx={50 + dx} cy={y} r={r} fill="#fff" />
+    <circle cx={50 - dx + look} cy={y + 1} r={r * 0.5} fill="#1a1030" />
+    <circle cx={50 + dx + look} cy={y + 1} r={r * 0.5} fill="#1a1030" />
+    <circle cx={50 - dx + look + 1.5} cy={y - 1.5} r={r * 0.18} fill="#fff" />
+    <circle cx={50 + dx + look + 1.5} cy={y - 1.5} r={r * 0.18} fill="#fff" />
+  </>
+);
+const Smile = ({ y = 62, w = 14, big = false }) => (
+  <path d={`M ${50 - w} ${y} Q 50 ${y + (big ? 16 : 9)} ${50 + w} ${y}`} stroke="#1a1030" strokeWidth="3.2" fill="none" strokeLinecap="round" />
+);
+const Cheeks = ({ y = 56, c = "#FF5AD6" }) => (
+  <>
+    <ellipse cx="26" cy={y} rx="6" ry="4" fill={c} opacity="0.5" />
+    <ellipse cx="74" cy={y} rx="6" ry="4" fill={c} opacity="0.5" />
+  </>
+);
+
+// Each character: a function returning <g> content on a 100x100 canvas.
+const CHAR = {
+  frog: () => (<g>
+    <ellipse cx="50" cy="58" rx="34" ry="32" fill="#6BCB5A" />
+    <circle cx="32" cy="30" r="12" fill="#6BCB5A" /><circle cx="68" cy="30" r="12" fill="#6BCB5A" />
+    <circle cx="32" cy="30" r="7" fill="#fff" /><circle cx="68" cy="30" r="7" fill="#fff" />
+    <circle cx="33" cy="31" r="3.4" fill="#1a1030" /><circle cx="69" cy="31" r="3.4" fill="#1a1030" />
+    <path d="M 34 64 Q 50 74 66 64" stroke="#1a1030" strokeWidth="3.4" fill="none" strokeLinecap="round" />
+    <rect x="24" y="36" width="52" height="10" rx="5" fill="#1a1030" opacity="0.15" />
+  </g>),
+  fox: () => (<g>
+    <path d="M 20 28 L 34 50 L 24 52 Z" fill="#FF8A4C" /><path d="M 80 28 L 66 50 L 76 52 Z" fill="#FF8A4C" />
+    <ellipse cx="50" cy="56" rx="30" ry="28" fill="#FF8A4C" />
+    <path d="M 50 60 Q 30 72 36 84 Q 50 78 50 78 Q 50 78 64 84 Q 70 72 50 60" fill="#fff" />
+    <Eyes y={48} dx={14} r={6} /><circle cx="50" cy="64" r="4" fill="#1a1030" />
+    <path d="M 50 68 L 50 72" stroke="#1a1030" strokeWidth="2.5" strokeLinecap="round" />
+  </g>),
+  panda: () => (<g>
+    <circle cx="30" cy="28" r="11" fill="#2b2440" /><circle cx="70" cy="28" r="11" fill="#2b2440" />
+    <circle cx="50" cy="56" r="32" fill="#fff" />
+    <ellipse cx="36" cy="50" rx="9" ry="11" fill="#2b2440" /><ellipse cx="64" cy="50" rx="9" ry="11" fill="#2b2440" />
+    <circle cx="36" cy="51" r="3.5" fill="#fff" /><circle cx="64" cy="51" r="3.5" fill="#fff" />
+    <ellipse cx="50" cy="64" rx="4" ry="3" fill="#1a1030" /><Smile y={70} w={9} />
+  </g>),
+  cat: () => (<g>
+    <path d="M 24 24 L 36 44 L 22 46 Z" fill="#B79CFF" /><path d="M 76 24 L 64 44 L 78 46 Z" fill="#B79CFF" />
+    <ellipse cx="50" cy="56" rx="30" ry="28" fill="#B79CFF" />
+    <Eyes y={50} dx={14} r={6.5} /><path d="M 47 62 L 53 62 L 50 66 Z" fill="#FF8AB0" />
+    <path d="M 50 66 L 50 70 M 38 60 L 30 58 M 38 64 L 30 66 M 62 60 L 70 58 M 62 64 L 70 66" stroke="#1a1030" strokeWidth="1.8" strokeLinecap="round" />
+    <Cheeks y={60} />
+  </g>),
+  bear: () => (<g>
+    <circle cx="28" cy="30" r="12" fill="#C68A5E" /><circle cx="72" cy="30" r="12" fill="#C68A5E" />
+    <circle cx="28" cy="30" r="6" fill="#E0B088" /><circle cx="72" cy="30" r="6" fill="#E0B088" />
+    <circle cx="50" cy="56" r="32" fill="#C68A5E" />
+    <ellipse cx="50" cy="62" rx="16" ry="13" fill="#E0B088" />
+    <Eyes y={48} dx={13} r={5.5} /><ellipse cx="50" cy="58" rx="4" ry="3" fill="#1a1030" /><Smile y={64} w={8} />
+  </g>),
+  bunny: () => (<g>
+    <ellipse cx="38" cy="22" rx="7" ry="18" fill="#fff" /><ellipse cx="62" cy="22" rx="7" ry="18" fill="#fff" />
+    <ellipse cx="38" cy="24" rx="3" ry="12" fill="#FF8AB0" /><ellipse cx="62" cy="24" rx="3" ry="12" fill="#FF8AB0" />
+    <circle cx="50" cy="58" r="30" fill="#fff" />
+    <Eyes y={52} dx={13} r={6} /><path d="M 47 62 L 53 62 L 50 65 Z" fill="#FF8AB0" /><Smile y={68} w={7} /><Cheeks y={62} />
+  </g>),
+  monster1: () => (<g>
+    <path d="M 22 50 Q 22 22 50 22 Q 78 22 78 50 L 78 70 Q 78 88 50 88 Q 22 88 22 70 Z" fill="#5AD6C4" />
+    <path d="M 28 24 L 30 12 L 36 22 M 64 22 L 70 12 L 72 24" stroke="#5AD6C4" strokeWidth="5" fill="none" strokeLinecap="round" />
+    <circle cx="50" cy="44" r="12" fill="#fff" /><circle cx="50" cy="46" r="6" fill="#1a1030" />
+    <path d="M 38 66 Q 50 76 62 66" stroke="#1a1030" strokeWidth="3" fill="none" strokeLinecap="round" />
+    <path d="M 42 66 L 42 71 M 50 67 L 50 73 M 58 66 L 58 71" stroke="#1a1030" strokeWidth="2" />
+  </g>),
+  monster2: () => (<g>
+    <path d="M 24 46 Q 24 20 50 20 Q 76 20 76 46 L 76 68 Q 76 90 50 90 Q 24 90 24 68 Z" fill="#FF8AB0" />
+    <Eyes y={44} dx={15} r={8} />
+    <path d="M 36 64 Q 50 74 64 64 Z" fill="#1a1030" /><path d="M 40 67 L 42 71 M 50 68 L 50 72 M 60 67 L 58 71" stroke="#fff" strokeWidth="2" />
+    <path d="M 18 50 Q 10 46 14 40 M 82 50 Q 90 46 86 40" stroke="#FF8AB0" strokeWidth="5" fill="none" strokeLinecap="round" />
+  </g>),
+  robot: () => (<g>
+    <rect x="24" y="30" width="52" height="48" rx="12" fill="#9AB4D6" />
+    <line x1="50" y1="18" x2="50" y2="30" stroke="#9AB4D6" strokeWidth="3" /><circle cx="50" cy="15" r="4" fill="#FFC15C" />
+    <rect x="30" y="42" width="16" height="12" rx="4" fill="#1a1030" /><rect x="54" y="42" width="16" height="12" rx="4" fill="#1a1030" />
+    <circle cx="38" cy="48" r="3" fill="#3DEBFF" /><circle cx="62" cy="48" r="3" fill="#3DEBFF" />
+    <rect x="38" y="64" width="24" height="5" rx="2.5" fill="#1a1030" />
+  </g>),
+  alien: () => (<g>
+    <ellipse cx="50" cy="54" rx="28" ry="34" fill="#8AE06B" />
+    <ellipse cx="40" cy="50" rx="8" ry="12" fill="#1a1030" /><ellipse cx="60" cy="50" rx="8" ry="12" fill="#1a1030" />
+    <ellipse cx="41" cy="46" rx="2.5" ry="4" fill="#fff" /><ellipse cx="61" cy="46" rx="2.5" ry="4" fill="#fff" />
+    <path d="M 44 70 Q 50 73 56 70" stroke="#1a1030" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+    <line x1="40" y1="20" x2="36" y2="10" stroke="#8AE06B" strokeWidth="3" strokeLinecap="round" /><circle cx="35" cy="8" r="3" fill="#6BFFA8" />
+  </g>),
+  ghost: () => (<g>
+    <path d="M 24 50 Q 24 22 50 22 Q 76 22 76 50 L 76 82 L 68 74 L 60 82 L 50 74 L 40 82 L 32 74 L 24 82 Z" fill="#E8E2FF" />
+    <Eyes y={46} dx={13} r={6} /><ellipse cx="50" cy="62" rx="5" ry="7" fill="#1a1030" opacity="0.7" /><Cheeks y={56} />
+  </g>),
+  dino: () => (<g>
+    <ellipse cx="50" cy="58" rx="30" ry="29" fill="#7AD66B" />
+    <path d="M 34 30 L 38 22 L 42 30 L 50 20 L 58 30 L 62 22 L 66 30" fill="#FFC15C" />
+    <Eyes y={50} dx={13} r={6} /><path d="M 36 64 Q 50 72 64 64" stroke="#1a1030" strokeWidth="3" fill="none" strokeLinecap="round" />
+    <path d="M 40 64 L 42 68 M 58 64 L 56 68" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" />
+  </g>),
+  penguin: () => (<g>
+    <ellipse cx="50" cy="56" rx="28" ry="32" fill="#2b2440" />
+    <ellipse cx="50" cy="62" rx="18" ry="22" fill="#fff" />
+    <Eyes y={42} dx={9} r={5} /><path d="M 44 52 L 56 52 L 50 60 Z" fill="#FFC15C" />
+  </g>),
+  unicorn: () => (<g>
+    <ellipse cx="50" cy="58" rx="29" ry="28" fill="#fff" />
+    <path d="M 50 18 L 45 34 L 55 34 Z" fill="#FFC15C" /><path d="M 50 20 L 47 32 L 53 32 Z" fill="#FFD98A" />
+    <path d="M 30 30 Q 22 38 28 46 M 70 30 Q 78 38 72 46" stroke="#FF8AB0" strokeWidth="6" fill="none" strokeLinecap="round" />
+    <Eyes y={52} dx={13} r={6} /><Smile y={66} w={8} /><Cheeks y={60} />
+  </g>),
+  owl: () => (<g>
+    <ellipse cx="50" cy="56" rx="30" ry="30" fill="#A878FF" />
+    <circle cx="37" cy="48" r="13" fill="#fff" /><circle cx="63" cy="48" r="13" fill="#fff" />
+    <circle cx="37" cy="48" r="6" fill="#1a1030" /><circle cx="63" cy="48" r="6" fill="#1a1030" />
+    <path d="M 44 56 L 50 62 L 56 56 Z" fill="#FFC15C" />
+    <path d="M 30 28 L 38 38 M 70 28 L 62 38" stroke="#A878FF" strokeWidth="6" strokeLinecap="round" />
+  </g>),
+  blob: () => (<g>
+    <path d="M 26 56 Q 22 28 50 26 Q 80 28 74 58 Q 80 84 50 86 Q 20 84 26 56" fill="#3DEBFF" />
+    <Eyes y={50} dx={13} r={7} /><Smile y={64} w={12} big /><Cheeks y={60} c="#FF5AD6" />
+  </g>),
+  // — unlockables (fancier) —
+  king: () => (<g>
+    <path d="M 28 28 L 34 16 L 42 26 L 50 14 L 58 26 L 66 16 L 72 28 Z" fill="#FFD23D" />
+    <circle cx="36" cy="18" r="2.5" fill="#FF5AD6" /><circle cx="50" cy="15" r="2.5" fill="#3DEBFF" /><circle cx="64" cy="18" r="2.5" fill="#6BFFA8" />
+    <circle cx="50" cy="58" r="28" fill="#FFC15C" />
+    <Eyes y={52} dx={12} r={6} /><Smile y={66} w={9} /><path d="M 40 70 Q 50 64 60 70" stroke="#C68A1E" strokeWidth="2" fill="none" />
+  </g>),
+  champ: () => (<g>
+    <ellipse cx="50" cy="50" rx="22" ry="24" fill="#FFD23D" />
+    <path d="M 28 44 Q 16 44 18 56 Q 22 64 30 60 M 72 44 Q 84 44 82 56 Q 78 64 70 60" stroke="#FFD23D" strokeWidth="6" fill="none" />
+    <rect x="42" y="72" width="16" height="10" fill="#C68A1E" /><rect x="36" y="82" width="28" height="6" rx="2" fill="#C68A1E" />
+    <Eyes y={46} dx={10} r={5} /><Smile y={58} w={7} />
+  </g>),
+  gem: () => (<g>
+    <path d="M 30 38 L 70 38 L 82 54 L 50 86 L 18 54 Z" fill="#3DEBFF" />
+    <path d="M 30 38 L 50 54 L 70 38 M 18 54 L 82 54 M 50 54 L 50 86" stroke="#fff" strokeWidth="2" opacity="0.6" fill="none" />
+    <path d="M 30 38 L 50 54 L 18 54 Z" fill="#fff" opacity="0.25" />
+    <Eyes y={52} dx={9} r={4.5} /><Smile y={62} w={6} />
+  </g>),
+  whale: () => (<g>
+    <path d="M 18 56 Q 18 38 44 38 Q 82 38 82 58 Q 82 76 50 76 Q 22 76 18 56" fill="#5AB4FF" />
+    <path d="M 78 44 Q 90 36 88 50 Z" fill="#5AB4FF" />
+    <ellipse cx="44" cy="66" rx="26" ry="8" fill="#B7E0FF" />
+    <Eyes y={52} dx={12} r={5.5} /><Smile y={60} w={8} />
+    <path d="M 40 34 Q 38 24 44 22 M 44 34 Q 46 26 50 26" stroke="#B7E0FF" strokeWidth="3" fill="none" strokeLinecap="round" />
+  </g>),
+  octo: () => (<g>
+    <ellipse cx="50" cy="42" rx="26" ry="24" fill="#FF6BC4" />
+    <path d="M 26 54 Q 22 78 30 82 M 38 60 Q 36 82 44 84 M 50 62 L 50 86 M 62 60 Q 64 82 56 84 M 74 54 Q 78 78 70 82" stroke="#FF6BC4" strokeWidth="7" fill="none" strokeLinecap="round" />
+    <Eyes y={40} dx={11} r={6} /><Smile y={52} w={8} /><Cheeks y={48} c="#FFB0DC" />
+  </g>),
+  rainbow: () => (<g>
+    <ellipse cx="50" cy="58" rx="28" ry="27" fill="#fff" />
+    <path d="M 50 16 L 44 34 L 56 34 Z" fill="#FF5AD6" />
+    <path d="M 28 32 Q 22 40 28 48 M 72 32 Q 78 40 72 48" stroke="#3DEBFF" strokeWidth="6" fill="none" strokeLinecap="round" />
+    <Eyes y={54} dx={12} r={6} /><Smile y={66} w={8} />
+    <path d="M 22 78 Q 50 64 78 78" stroke="#FF5AD6" strokeWidth="3" fill="none" /><path d="M 24 82 Q 50 70 76 82" stroke="#FFC15C" strokeWidth="3" fill="none" /><path d="M 26 86 Q 50 76 74 86" stroke="#6BFFA8" strokeWidth="3" fill="none" />
+  </g>),
+  medal: () => (<g>
+    <path d="M 38 20 L 32 48 L 44 44 Z" fill="#FF6B86" /><path d="M 62 20 L 68 48 L 56 44 Z" fill="#3DEBFF" />
+    <circle cx="50" cy="62" r="22" fill="#FFD23D" /><circle cx="50" cy="62" r="16" fill="#FFC15C" />
+    <Eyes y={58} dx={8} r={4.5} /><Smile y={68} w={6} />
+  </g>),
+};
+const CharAvatar = ({ type, size = 48 }) => {
+  const draw = CHAR[type];
+  if (!draw) return null;
+  return (
+    <svg width={size} height={size} viewBox="0 0 100 100" style={{ display: "block" }}>
+      {draw()}
+    </svg>
+  );
+};
+
+/* ═══ AVATARS ══════════════════════════════════════════════════════════════ */
+// char = CHAR key. bg = gradient. lock = achievement id (undefined = free).
+const AVATARS = [
+  // — free —
+  { id: "av_frog",     char: "frog",     bg: "linear-gradient(135deg,#6BFFA8,#3DEBFF)" },
+  { id: "av_fox",      char: "fox",      bg: "linear-gradient(135deg,#FFC15C,#FF6B86)" },
+  { id: "av_panda",    char: "panda",    bg: "linear-gradient(135deg,#9A90BC,#3DEBFF)" },
+  { id: "av_cat",      char: "cat",      bg: "linear-gradient(135deg,#A878FF,#FF5AD6)" },
+  { id: "av_bear",     char: "bear",     bg: "linear-gradient(135deg,#FFC15C,#FF8A4C)" },
+  { id: "av_bunny",    char: "bunny",    bg: "linear-gradient(135deg,#FF8AB0,#A878FF)" },
+  { id: "av_monster1", char: "monster1", bg: "linear-gradient(135deg,#3DEBFF,#6BFFA8)" },
+  { id: "av_monster2", char: "monster2", bg: "linear-gradient(135deg,#FF5AD6,#FFC15C)" },
+  { id: "av_robot",    char: "robot",    bg: "linear-gradient(135deg,#3DEBFF,#9A90BC)" },
+  { id: "av_alien",    char: "alien",    bg: "linear-gradient(135deg,#6BFFA8,#A878FF)" },
+  { id: "av_ghost",    char: "ghost",    bg: "linear-gradient(135deg,#A878FF,#3DEBFF)" },
+  { id: "av_dino",     char: "dino",     bg: "linear-gradient(135deg,#6BFFA8,#FFC15C)" },
+  { id: "av_penguin",  char: "penguin",  bg: "linear-gradient(135deg,#3DEBFF,#9AB4D6)" },
+  { id: "av_unicorn2", char: "unicorn",  bg: "linear-gradient(135deg,#FF5AD6,#3DEBFF)" },
+  { id: "av_owl",      char: "owl",      bg: "linear-gradient(135deg,#A878FF,#FF5AD6)" },
+  { id: "av_blob",     char: "blob",     bg: "linear-gradient(135deg,#3DEBFF,#A878FF)" },
+  // — unlockable via achievements —
+  { id: "av_king",     char: "king",     bg: "linear-gradient(135deg,#FFD23D,#FF5AD6)", lock: "streak100" },
+  { id: "av_champ",    char: "champ",    bg: "linear-gradient(135deg,#FFC15C,#FF6B86)", lock: "complete5" },
+  { id: "av_gem",      char: "gem",      bg: "linear-gradient(135deg,#3DEBFF,#A878FF)", lock: "saver25k" },
+  { id: "av_rainbow",  char: "rainbow",  bg: "linear-gradient(135deg,#FF5AD6,#FFC15C)", lock: "saver100k" },
+  { id: "av_whale",    char: "whale",    bg: "linear-gradient(135deg,#5AB4FF,#3DEBFF)", lock: "bigday" },
+  { id: "av_octo",     char: "octo",     bg: "linear-gradient(135deg,#FF6BC4,#A878FF)", lock: "src5" },
+  { id: "av_uni",      char: "unicorn",  bg: "linear-gradient(135deg,#FF5AD6,#6BFFA8)", lock: "complete3" },
+  { id: "av_medal",    char: "medal",    bg: "linear-gradient(135deg,#FFD23D,#FF6B86)", lock: "plan30" },
+];
+const avatarById = (id) => AVATARS.find(a => a.id === id) || null;
+
+/* ═══ GLOBAL CSS ═══════════════════════════════════════════════════════════ */
+const GlobalStyle = () => (
+  <style>{`
+    @keyframes auroraShift { 0%{transform:translate(0,0) scale(1)} 50%{transform:translate(8%,5%) scale(1.15)} 100%{transform:translate(0,0) scale(1)} }
+    @keyframes gradFlow { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+    @keyframes pulseGlow { 0%,100%{opacity:.55} 50%{opacity:1} }
+    @keyframes floatUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes popIn { 0%{transform:scale(.5);opacity:0} 70%{transform:scale(1.12)} 100%{transform:scale(1);opacity:1} }
+    @keyframes slideIn { from{opacity:0;transform:translateX(-100%)} to{opacity:1;transform:translateX(0)} }
+    @keyframes bounceIn { 0%{transform:scale(.3);opacity:0} 50%{transform:scale(1.08)} 70%{transform:scale(.95)} 100%{transform:scale(1);opacity:1} }
+    @keyframes wiggle { 0%,100%{transform:rotate(0)} 25%{transform:rotate(-7deg)} 75%{transform:rotate(7deg)} }
+    @keyframes floaty { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+    @keyframes shimmer { 0%{background-position:-200% 0} 100%{background-position:200% 0} }
+    @keyframes glowPulse { 0%,100%{box-shadow:0 0 0 0 rgba(34,229,255,0)} 50%{box-shadow:0 0 24px 2px rgba(34,229,255,.35)} }
+    @keyframes ringPop { 0%{transform:scale(.9);opacity:.4} 60%{transform:scale(1.04)} 100%{transform:scale(1);opacity:1} }
+    @keyframes confettiFall { 0%{transform:translateY(-20px) rotate(0);opacity:1} 100%{transform:translateY(110vh) rotate(720deg);opacity:0} }
+    @keyframes countUp { from{transform:translateY(8px);opacity:0} to{transform:translateY(0);opacity:1} }
+    @keyframes heartbeat { 0%,100%{transform:scale(1)} 14%{transform:scale(1.12)} 28%{transform:scale(1)} 42%{transform:scale(1.08)} 56%{transform:scale(1)} }
+    @keyframes driftUp { 0%{transform:translateY(0) translateX(0);opacity:0} 10%{opacity:.6} 90%{opacity:.6} 100%{transform:translateY(-100vh) translateX(20px);opacity:0} }
+    @keyframes screenIn { from{opacity:0;transform:scale(1.03)} to{opacity:1;transform:scale(1)} }
+    @keyframes sheetUp { from{transform:translateY(100%)} to{transform:translateY(0)} }
+    @keyframes dialogIn { 0%{opacity:0;transform:scale(.85) translateY(10px)} 60%{transform:scale(1.02)} 100%{opacity:1;transform:scale(1) translateY(0)} }
+    @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+    .screen-in { animation: screenIn .4s cubic-bezier(.2,.8,.3,1) both; }
+    .sheet-up { animation: sheetUp .42s cubic-bezier(.2,.85,.3,1) both; }
+    .dialog-in { animation: dialogIn .42s cubic-bezier(.2,.85,.3,1.1) both; }
+    .fade-in { animation: fadeIn .3s ease both; }
+
+    .grad-text { background:${GRAD}; background-size:200% auto; -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; animation:gradFlow 5s ease infinite; }
+    .float-in { animation:floatUp .5s cubic-bezier(.2,.7,.3,1) both; }
+    .pop-in { animation:popIn .45s cubic-bezier(.2,.9,.3,1.2) both; }
+    .bounce-in { animation:bounceIn .6s cubic-bezier(.2,.8,.3,1.3) both; }
+    .slide-in { animation:slideIn .4s cubic-bezier(.2,.85,.3,1) both; }
+    .floaty { animation:floaty 3.5s ease-in-out infinite; }
+    .stagger > * { animation:floatUp .5s cubic-bezier(.2,.7,.3,1) both; }
+    .stagger > *:nth-child(1){animation-delay:.04s} .stagger > *:nth-child(2){animation-delay:.10s}
+    .stagger > *:nth-child(3){animation-delay:.16s} .stagger > *:nth-child(4){animation-delay:.22s}
+    .stagger > *:nth-child(5){animation-delay:.28s} .stagger > *:nth-child(6){animation-delay:.34s}
+    .stagger > *:nth-child(7){animation-delay:.40s} .stagger > *:nth-child(8){animation-delay:.46s}
+
+    .neon-input:focus { border-color:${T.cyan}!important; box-shadow:0 0 0 3px rgba(34,229,255,.15), 0 0 18px rgba(34,229,255,.25)!important; }
+    .card-hover { transition: transform .25s cubic-bezier(.2,.8,.3,1.1), box-shadow .25s ease, border-color .25s ease; }
+    .card-hover:active { transform: translateY(2px) scale(.99); }
+    button { transition: transform .12s cubic-bezier(.2,.8,.3,1.4), opacity .2s ease, box-shadow .2s ease; -webkit-tap-highlight-color: transparent; }
+    button:active { transform: scale(0.93); }
+    .press-bounce:active { animation:wiggle .3s ease; }
+    * { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; letter-spacing: -0.01em; }
+    @media (prefers-reduced-motion: reduce) { *{animation-duration:.01ms!important; animation-iteration-count:1!important} }
+    ::-webkit-scrollbar{width:0;height:0}
+  `}</style>
+);
+
+/* ═══ CONFETTI (celebration overlay) ═══════════════════════════════════════ */
+function Confetti({ show }) {
+  if (!show) return null;
+  const colors = [T.cyan, T.magenta, T.violet, T.amber, T.lime, "#FF9D5C"];
+  const pieces = Array.from({ length: 70 }, (_, i) => i);
+  return (
+    <div style={{ position: "fixed", inset: 0, pointerEvents: "none", zIndex: 600, overflow: "hidden" }}>
+      {pieces.map(i => {
+        const left = Math.random() * 100;
+        const delay = Math.random() * 0.4;
+        const dur = 1.8 + Math.random() * 1.6;
+        const size = 7 + Math.random() * 8;
+        const color = colors[i % colors.length];
+        const round = Math.random() > 0.5;
+        return (
+          <div key={i} style={{
+            position: "absolute", top: -20, left: `${left}%`, width: size, height: round ? size : size * 0.5,
+            background: color, borderRadius: round ? "50%" : 2,
+            animation: `confettiFall ${dur}s ${delay}s cubic-bezier(.3,.6,.5,1) forwards`,
+            boxShadow: `0 0 8px ${color}88` }} />
+        );
+      })}
+    </div>
+  );
+}
+
+const Aurora = () => (
+  <div style={{ position: "fixed", inset: 0, overflow: "hidden", zIndex: 0, pointerEvents: "none" }}>
+    <div style={{ position: "absolute", top: "-15%", left: "-20%", width: "70%", height: "55%", borderRadius: "50%",
+      background: "radial-gradient(circle, rgba(61,235,255,.30), transparent 70%)", filter: "blur(60px)", animation: "auroraShift 14s ease-in-out infinite" }} />
+    <div style={{ position: "absolute", top: "25%", right: "-25%", width: "75%", height: "60%", borderRadius: "50%",
+      background: "radial-gradient(circle, rgba(255,90,214,.24), transparent 70%)", filter: "blur(70px)", animation: "auroraShift 18s ease-in-out infinite reverse" }} />
+    <div style={{ position: "absolute", bottom: "-20%", left: "10%", width: "70%", height: "55%", borderRadius: "50%",
+      background: "radial-gradient(circle, rgba(168,120,255,.27), transparent 70%)", filter: "blur(65px)", animation: "auroraShift 16s ease-in-out infinite" }} />
+  </div>
+);
+
+// Gently drifting particles — subtle living background
+const Particles = () => {
+  const dots = Array.from({ length: 18 }, (_, i) => i);
+  const colors = [T.cyan, T.violet, T.magenta];
+  return (
+    <div style={{ position: "fixed", inset: 0, overflow: "hidden", zIndex: 0, pointerEvents: "none" }}>
+      {dots.map(i => {
+        const left = (i * 53) % 100;
+        const size = 3 + (i % 3) * 2;
+        const dur = 12 + (i % 7) * 3;
+        const delay = (i % 9) * -2.2;
+        const color = colors[i % colors.length];
+        return (
+          <div key={i} style={{
+            position: "absolute", left: `${left}%`, bottom: -10, width: size, height: size, borderRadius: "50%",
+            background: color, opacity: 0.5, boxShadow: `0 0 8px ${color}`,
+            animation: `driftUp ${dur}s linear ${delay}s infinite` }} />
+        );
+      })}
+    </div>
+  );
+};
+
+/* ═══ SHARED ═══════════════════════════════════════════════════════════════ */
+
+function useAnimatedNumber(target, duration = 900) {
+  const [val, setVal] = useState(target);
+  const fromRef = useRef(target);
+  const rafRef = useRef(null);
+  useEffect(() => {
+    const from = fromRef.current;
+    const to = target;
+    if (from === to) return;
+    const start = performance.now();
+    const ease = t => 1 - Math.pow(1 - t, 3);
+    const tick = (now) => {
+      const p = Math.min((now - start) / duration, 1);
+      setVal(from + (to - from) * ease(p));
+      if (p < 1) rafRef.current = requestAnimationFrame(tick);
+      else fromRef.current = to;
+    };
+    rafRef.current = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafRef.current);
+  }, [target, duration]);
+  return val;
+}
+
+function Ring({ pct, size = 200 }) {
+  const animPct = useAnimatedNumber(Math.min(pct, 100), 1100);
+  const sw = 13, r = (size - sw) / 2, circ = 2 * Math.PI * r;
+  const offset = circ * (1 - animPct / 100);
+  return (
+    <svg width={size} height={size} style={{ filter: "drop-shadow(0 0 14px rgba(61,235,255,.55))" }}>
+      <defs><linearGradient id="gNeon" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stopColor="#3DEBFF" /><stop offset="55%" stopColor="#A878FF" /><stop offset="100%" stopColor="#FF5AD6" />
+      </linearGradient></defs>
+      <circle cx={size/2} cy={size/2} r={r} fill="none" stroke="rgba(170,120,255,0.14)" strokeWidth={sw} />
+      <circle cx={size/2} cy={size/2} r={r} fill="none" stroke="url(#gNeon)" strokeWidth={sw}
+        strokeDasharray={`${circ} ${circ}`} strokeDashoffset={offset} strokeLinecap="round"
+        transform={`rotate(-90 ${size/2} ${size/2})`} />
+    </svg>
+  );
+}
+
+function Field({ label, children }) {
+  return (
+    <div style={{ marginBottom: 18 }}>
+      {label && <div style={{ fontSize: 11, color: T.cyan, textTransform: "uppercase", letterSpacing: 1.4, marginBottom: 8, fontWeight: 600 }}>{label}</div>}
+      {children}
+    </div>
+  );
+}
+
+function TextInput({ value, onChange, placeholder, type = "text", prefix }) {
+  return (
+    <div style={{ position: "relative" }}>
+      {prefix && <span style={{ position: "absolute", left: 15, top: "50%", transform: "translateY(-50%)", color: T.cyan, fontSize: 15, fontWeight: 600 }}>{prefix}</span>}
+      <input className="neon-input" type={type} value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder}
+        style={{ width: "100%", background: "rgba(14,5,38,0.6)", border: `1px solid ${T.border}`, borderRadius: 14,
+          padding: prefix ? "14px 14px 14px 32px" : "14px", color: T.white, fontSize: 15, outline: "none",
+          fontFamily: T.font, transition: "all 0.2s", backdropFilter: "blur(10px)" }} />
+    </div>
+  );
+}
+
+function NeonBtn({ children, onClick, disabled, ghost, style: sx }) {
+  return (
+    <button className="press-bounce" onClick={disabled ? undefined : onClick} style={{
+      width: "100%", padding: "15px", border: ghost ? `1px solid ${T.cyan}` : "none", borderRadius: 15,
+      background: ghost ? "rgba(61,235,255,0.08)" : GRAD_BTN, backgroundSize: "200% auto",
+      color: ghost ? T.cyan : "#0B0620", fontSize: 15, fontWeight: 700,
+      cursor: disabled ? "not-allowed" : "pointer", fontFamily: T.font,
+      opacity: disabled ? 0.4 : 1, transition: "all 0.25s", letterSpacing: 0.4,
+      boxShadow: ghost ? "0 0 16px rgba(61,235,255,0.18)" : "0 4px 24px rgba(168,120,255,0.5)",
+      animation: ghost ? "none" : "gradFlow 5s ease infinite", ...sx }}>{children}</button>
+  );
+}
+
+function Glass({ children, style: sx }) {
+  return <div className="float-in card-hover" style={{
+    background: T.glass, borderRadius: 22, padding: 20, border: `1px solid ${T.border}`,
+    margin: "0 16px 14px", backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)",
+    boxShadow: "0 8px 32px rgba(11,6,32,0.5), inset 0 1px 0 rgba(255,255,255,0.06)", ...sx }}>{children}</div>;
+}
+
+function SectionLabel({ children, right }) {
+  return (
+    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
+      <span style={{ fontSize: 11, fontWeight: 700, color: T.violet, textTransform: "uppercase", letterSpacing: 1.4 }}>{children}</span>
+      {right}
+    </div>
+  );
+}
+
+/* ═══ CHART ════════════════════════════════════════════════════════════════ */
+
+function IncomeChart({ incomes, target }) {
+  if (incomes.length < 1) return null;
+  const sorted = [...incomes].sort((a, b) => new Date(a.date) - new Date(b.date));
+  let cum = 0;
+  const pts = sorted.map(i => { cum += i.amount; return { val: cum }; });
+  const W = 320, H = 130, pad = 6;
+  const maxV = Math.max(target, cum) * 1.05;
+  const xStep = pts.length > 1 ? (W - pad * 2) / (pts.length - 1) : 0;
+  const y = v => H - pad - (v / maxV) * (H - pad * 2);
+  const x = i => pad + i * xStep;
+  const line = pts.map((p, i) => `${i === 0 ? "M" : "L"} ${x(i)} ${y(p.val)}`).join(" ");
+  const area = `${line} L ${x(pts.length - 1)} ${H - pad} L ${x(0)} ${H - pad} Z`;
+  const targetY = y(target);
+  return (
+    <svg width="100%" viewBox={`0 0 ${W} ${H}`} style={{ display: "block" }}>
+      <defs>
+        <linearGradient id="cFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="rgba(34,229,255,0.35)" /><stop offset="100%" stopColor="rgba(255,61,203,0)" /></linearGradient>
+        <linearGradient id="cLine" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stopColor="#22E5FF" /><stop offset="100%" stopColor="#FF3DCB" /></linearGradient>
+      </defs>
+      {target > 0 && targetY > pad && (<>
+        <line x1={pad} y1={targetY} x2={W - pad} y2={targetY} stroke={T.lime} strokeWidth="1" strokeDasharray="4 4" opacity="0.7" />
+        <text x={W - pad} y={targetY - 5} fill={T.lime} fontSize="9" textAnchor="end">target</text>
+      </>)}
+      <path d={area} fill="url(#cFill)" />
+      <path d={line} fill="none" stroke="url(#cLine)" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" style={{ filter: "drop-shadow(0 0 6px rgba(34,229,255,.6))" }} />
+      {pts.map((p, i) => <circle key={i} cx={x(i)} cy={y(p.val)} r="3.5" fill="#FF3DCB" style={{ filter: "drop-shadow(0 0 4px #FF3DCB)" }} />)}
+    </svg>
+  );
+}
+
+/* ═══ ONBOARDING ═══════════════════════════════════════════════════════════ */
+
+function Welcome({ onNext, lang, setLang }) {
+  const [step, setStep] = useState(0);
+  const [f, setF] = useState({ name: "", age: "", job: "", hobbies: "" });
+  const set = k => v => setF(p => ({ ...p, [k]: v }));
+  const ok = f.name.trim() && f.age && f.job.trim();
+  const T2 = (k) => tr(k, lang);
+
+  const LangPicker = () => (
+    <div style={{ display: "flex", gap: 6, justifyContent: "center", marginTop: 18 }}>
+      {LANGS.map(l => (
+        <button key={l.code} onClick={() => setLang(l.code)} style={{
+          padding: "6px 12px", borderRadius: 20, fontSize: 13, cursor: "pointer", fontFamily: T.font,
+          background: lang === l.code ? "rgba(34,229,255,0.12)" : "rgba(124,77,255,0.05)",
+          border: `1px solid ${lang === l.code ? T.cyan : T.border}`, color: lang === l.code ? T.cyan : T.muted,
+          fontWeight: lang === l.code ? 700 : 400 }}>{l.flag} {l.code.toUpperCase()}</button>
+      ))}
+    </div>
+  );
+
+  if (step === 0) {
+    return (
+      <div style={{ padding: "56px 24px 36px", minHeight: "100vh", display: "flex", flexDirection: "column", position: "relative", zIndex: 1 }}>
+        <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center" }}>
+          <div className="grad-text" style={{ fontFamily: T.display, fontSize: 52, letterSpacing: 5, lineHeight: 1, fontWeight: 800 }}>NASTARZ</div>
+          <div style={{ fontSize: 19, color: T.white, marginTop: 18, fontWeight: 700, lineHeight: 1.4 }}>{T2("tagline")}</div>
+          <div style={{ fontSize: 15, color: T.muted, marginTop: 14, lineHeight: 1.8 }}>{T2("heroBody")}</div>
+          <div style={{ marginTop: 30, display: "flex", flexDirection: "column", gap: 16 }}>
+            {[["🎯", "feat1t", "feat1d"], ["🗺️", "feat2t", "feat2d"], ["💬", "feat3t", "feat3d"]].map(item => (
+              <div key={item[1]} style={{ display: "flex", gap: 13, alignItems: "flex-start" }}>
+                <div style={{ fontSize: 23 }}>{item[0]}</div>
+                <div><div style={{ fontSize: 15, fontWeight: 700 }}>{T2(item[1])}</div><div style={{ fontSize: 13, color: T.muted, marginTop: 2, lineHeight: 1.5 }}>{T2(item[2])}</div></div>
+              </div>
+            ))}
+          </div>
+          <LangPicker />
+        </div>
+        <NeonBtn onClick={() => setStep(1)}>{T2("getStarted")}</NeonBtn>
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ padding: "56px 24px 36px", minHeight: "100vh", display: "flex", flexDirection: "column", position: "relative", zIndex: 1 }}>
+      <div style={{ marginBottom: 32 }}>
+        <div className="grad-text" style={{ fontFamily: T.display, fontSize: 34, letterSpacing: 4, lineHeight: 1, fontWeight: 800 }}>NASTARZ</div>
+        <div style={{ fontSize: 23, fontWeight: 700, marginTop: 20 }}>{T2("aboutYou")}</div>
+        <div style={{ fontSize: 14, color: T.muted, marginTop: 8, lineHeight: 1.7 }}>{T2("aboutYouSub")}</div>
+      </div>
+      <div style={{ flex: 1 }}>
+        <Field label={T2("yourName")}><TextInput value={f.name} onChange={set("name")} placeholder={T2("namePh")} /></Field>
+        <Field label={T2("age")}><TextInput value={f.age} onChange={set("age")} type="number" placeholder="28" /></Field>
+        <Field label={T2("whatYouDo")}><TextInput value={f.job} onChange={set("job")} placeholder={T2("jobPh")} /></Field>
+        <Field label={T2("skills")}><TextInput value={f.hobbies} onChange={set("hobbies")} placeholder={T2("skillsPh")} /></Field>
+        <div style={{ fontSize: 12, color: T.muted, marginTop: -6, lineHeight: 1.6 }}>{T2("skillsHint")}</div>
+      </div>
+      <NeonBtn onClick={() => ok && onNext(f)} disabled={!ok} style={{ marginTop: 16 }}>{T2("continue")}</NeonBtn>
+    </div>
+  );
+}
+
+function GoalForm({ user, onSave, onCancel, first, lang }) {
+  const [f, setF] = useState({ title: "", amount: "", deadline: "", cat1: "📈 Investing", cat2: "🛡️ Emergency" });
+  const set = k => v => setF(p => ({ ...p, [k]: v }));
+  const ok = f.title.trim() && parseFloat(f.amount) > 0 && f.deadline;
+  const T2 = (k) => tr(k, lang);
+  const toggle = c => {
+    if (f.cat1 === c) return set("cat1")("");
+    if (f.cat2 === c) return set("cat2")("");
+    if (!f.cat1) return set("cat1")(c);
+    if (!f.cat2) return set("cat2")(c);
+    set("cat1")(c);
+  };
+  return (
+    <div style={{ padding: "56px 24px 36px", minHeight: "100vh", display: "flex", flexDirection: "column", position: "relative", zIndex: 1 }}>
+      <div style={{ marginBottom: 28 }}>
+        {first && <div style={{ fontSize: 14, color: T.cyan, marginBottom: 6 }}>{T2("hey")} {user.name} 👋</div>}
+        <div style={{ fontSize: 24, fontWeight: 700, lineHeight: 1.3 }}>{first ? T2("firstGoal") : T2("newGoal")}</div>
+        <div style={{ fontSize: 14, color: T.muted, marginTop: 8 }}>{T2("workingToward")}</div>
+      </div>
+      <div style={{ flex: 1 }}>
+        <Field label={T2("goalTitle")}><TextInput value={f.title} onChange={set("title")} placeholder={T2("goalTitlePh")} /></Field>
+        <Field label={T2("targetAmount")}><TextInput value={f.amount} onChange={set("amount")} type="number" placeholder="5000" prefix={curSymbol()} /></Field>
+        <Field label={T2("targetDate")}><TextInput value={f.deadline} onChange={set("deadline")} type="date" /></Field>
+        <Field label={T2("focusAreas")}>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+            {CATS.map(c => {
+              const sel = f.cat1 === c || f.cat2 === c;
+              return <button key={c} onClick={() => toggle(c)} style={{
+                padding: "12px 10px", borderRadius: 13, fontSize: 14,
+                background: sel ? "rgba(34,229,255,0.12)" : "rgba(124,77,255,0.05)",
+                border: `1px solid ${sel ? T.cyan : T.border}`, color: sel ? T.cyan : T.white,
+                cursor: "pointer", fontFamily: T.font, textAlign: "left", fontWeight: sel ? 600 : 400,
+                boxShadow: sel ? "0 0 14px rgba(34,229,255,0.2)" : "none", transition: "all 0.15s" }}>{c}</button>;
+            })}
+          </div>
+        </Field>
+      </div>
+      <div style={{ display: "flex", gap: 10, marginTop: 16 }}>
+        {!first && <NeonBtn ghost onClick={onCancel} style={{ flex: 1 }}>{T2("cancel")}</NeonBtn>}
+        <NeonBtn onClick={() => ok && onSave({ ...f, id: Date.now(), amount: toBase(f.amount), incomes: [] })} disabled={!ok} style={{ flex: 2 }}>
+          {first ? T2("startTracking") : T2("createGoal")}
+        </NeonBtn>
+      </div>
+    </div>
+  );
+}
+
+/* ═══ ADD INCOME / EXPENSE MODAL (tabbed) ══════════════════════════════════ */
+
+function AddModal({ goal, onAddIncome, onAddExpense, onClose, lang }) {
+  const T2 = (k) => tr(k, lang);
+  const [tab, setTab] = useState("income");
+  const [f, setF] = useState({ source: "", amount: "", date: today(), category: goal.cat1 || goal.cat2 || "" });
+  const [e, setE] = useState({ source: "", amount: "", date: today(), category: EXP_CATS[0] });
+  const setF2 = k => v => setF(p => ({ ...p, [k]: v }));
+  const setE2 = k => v => setE(p => ({ ...p, [k]: v }));
+  const okI = f.source.trim() && parseFloat(f.amount) > 0;
+  const okE = e.source.trim() && parseFloat(e.amount) > 0;
+  const cats = [goal.cat1, goal.cat2].filter(Boolean);
+
+  return (
+    <div className="fade-in" style={{ position: "fixed", inset: 0, background: "rgba(7,3,18,0.82)", zIndex: 300, display: "flex", alignItems: "flex-end", backdropFilter: "blur(4px)" }}>
+      <div className="sheet-up" style={{ width: "100%", maxWidth: 430, margin: "0 auto", background: "rgba(20,8,46,0.97)", borderRadius: "26px 26px 0 0",
+        border: `1px solid ${T.border}`, borderBottom: "none", backdropFilter: "blur(20px)",
+        maxHeight: "88vh", display: "flex", flexDirection: "column", overflow: "hidden" }}>
+
+        {/* pinned header: X + big toggle buttons */}
+        <div style={{ padding: "18px 20px 14px", flexShrink: 0, borderBottom: `1px solid ${T.border}` }}>
+          <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 12 }}>
+            <button onClick={onClose} style={{ width: 40, height: 40, borderRadius: "50%", background: "rgba(255,92,122,0.12)", border: `1px solid ${T.red}`, color: T.red, fontSize: 18, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700 }}>✕</button>
+          </div>
+          <div style={{ display: "flex", gap: 10 }}>
+            <button onClick={() => setTab("income")} style={{
+              flex: 1, padding: "14px 0", borderRadius: 14, fontSize: 15, fontWeight: 700, cursor: "pointer", fontFamily: T.font,
+              background: tab === "income" ? GRAD_BTN : "rgba(124,77,255,0.06)",
+              color: tab === "income" ? "#070312" : T.muted,
+              border: `1px solid ${tab === "income" ? "transparent" : T.border}`,
+              boxShadow: tab === "income" ? "0 4px 18px rgba(34,229,255,0.3)" : "none" }}>💰 {T2("income")}</button>
+            <button onClick={() => setTab("expense")} style={{
+              flex: 1, padding: "14px 0", borderRadius: 14, fontSize: 15, fontWeight: 700, cursor: "pointer", fontFamily: T.font,
+              background: tab === "expense" ? "linear-gradient(120deg,#FF5C7A,#FF3DCB)" : "rgba(124,77,255,0.06)",
+              color: tab === "expense" ? "#070312" : T.muted,
+              border: `1px solid ${tab === "expense" ? "transparent" : T.border}`,
+              boxShadow: tab === "expense" ? "0 4px 18px rgba(255,92,122,0.3)" : "none" }}>🧾 {T2("expense")}</button>
+          </div>
+        </div>
+
+        {/* scrollable body */}
+        <div style={{ padding: "18px 24px 40px", overflowY: "auto", flex: 1 }}>
+
+        {tab === "income" ? (
+          <>
+            <div style={{ fontSize: 13, color: T.muted, marginBottom: 18 }}><span style={{ color: T.cyan }}>{goal.title}</span></div>
+            <Field label={T2("source")}><TextInput value={f.source} onChange={setF2("source")} placeholder={T2("sourcePh")} /></Field>
+            <Field label={T2("amount")}><TextInput value={f.amount} onChange={setF2("amount")} type="number" placeholder="0" prefix={curSymbol()} /></Field>
+            <Field label={T2("date")}><TextInput value={f.date} onChange={setF2("date")} type="date" /></Field>
+            {cats.length > 0 && (
+              <Field label={T2("category")}>
+                <div style={{ display: "flex", gap: 8 }}>
+                  {cats.map(c => <button key={c} onClick={() => setF2("category")(c)} style={{
+                    flex: 1, padding: 12, borderRadius: 13, fontSize: 13,
+                    background: f.category === c ? "rgba(34,229,255,0.12)" : "rgba(124,77,255,0.05)",
+                    border: `1px solid ${f.category === c ? T.cyan : T.border}`, color: f.category === c ? T.cyan : T.white,
+                    cursor: "pointer", fontFamily: T.font, fontWeight: f.category === c ? 600 : 400 }}>{c}</button>)}
+                </div>
+              </Field>
+            )}
+            <NeonBtn onClick={() => { if (!okI) return; onAddIncome({ ...f, id: Date.now(), amount: toBase(f.amount) }); onClose(); }} disabled={!okI}>{T2("addIncomeBtn")}</NeonBtn>
+          </>
+        ) : (
+          <>
+            <div style={{ fontSize: 13, color: T.muted, marginBottom: 18 }}><span style={{ color: T.red }}>{T2("netWorth")}</span></div>
+            <Field label={T2("whatFor")}><TextInput value={e.source} onChange={setE2("source")} placeholder={T2("expPh")} /></Field>
+            <Field label={T2("amount")}><TextInput value={e.amount} onChange={setE2("amount")} type="number" placeholder="0" prefix={curSymbol()} /></Field>
+            <Field label={T2("date")}><TextInput value={e.date} onChange={setE2("date")} type="date" /></Field>
+            <Field label={T2("category")}>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+                {EXP_CATS.map(c => <button key={c} onClick={() => setE2("category")(c)} style={{
+                  padding: "11px 8px", borderRadius: 12, fontSize: 13,
+                  background: e.category === c ? "rgba(255,92,122,0.15)" : "rgba(124,77,255,0.05)",
+                  border: `1px solid ${e.category === c ? T.red : T.border}`, color: e.category === c ? T.red : T.white,
+                  cursor: "pointer", fontFamily: T.font, textAlign: "left", fontWeight: e.category === c ? 600 : 400 }}>{c}</button>)}
+              </div>
+            </Field>
+            <NeonBtn onClick={() => { if (!okE) return; onAddExpense({ ...e, id: Date.now(), amount: toBase(e.amount) }); onClose(); }}
+              disabled={!okE} style={{ background: okE ? `linear-gradient(120deg,#FF5C7A,#FF3DCB)` : undefined }}>{T2("addExpenseBtn")}</NeonBtn>
+          </>
+        )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ═══ ACHIEVEMENTS MODAL ═══════════════════════════════════════════════════ */
+
+function AchievementsModal({ unlocked, onClose, lang }) {
+  const T2 = (k) => tr(k, lang);
+  return (
+    <div className="fade-in" style={{ position: "fixed", inset: 0, background: "rgba(7,3,18,0.85)", zIndex: 350, display: "flex", alignItems: "center", justifyContent: "center", padding: 20, backdropFilter: "blur(6px)" }}>
+      <div className="dialog-in" style={{ width: "100%", maxWidth: 380, background: "rgba(20,8,46,0.96)", borderRadius: 24, padding: 24, border: `1px solid ${T.border}`, maxHeight: "80vh", overflowY: "auto" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
+          <div style={{ fontSize: 20, fontWeight: 700 }}>🏆 {T2("achievements")}</div>
+          <button onClick={onClose} style={{ background: "none", border: "none", color: T.muted, fontSize: 22, cursor: "pointer" }}>✕</button>
+        </div>
+        <div style={{ fontSize: 12, color: T.muted, marginBottom: 20 }}>{unlocked.length} / {ACHIEVEMENTS.length} {T2("unlocked")}</div>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+          {ACHIEVEMENTS.map(a => {
+            const got = unlocked.includes(a.id);
+            return (
+              <div key={a.id} className={got ? "card-hover" : ""} style={{ background: got ? "rgba(61,235,255,0.10)" : "rgba(140,100,255,0.05)",
+                border: `1px solid ${got ? T.cyan : T.border}`, borderRadius: 14, padding: "14px 12px", textAlign: "center",
+                opacity: got ? 1 : 0.5, boxShadow: got ? "0 0 16px rgba(61,235,255,0.22)" : "none", transition: "all .25s" }}>
+                <div style={{ fontSize: 30, marginBottom: 6, filter: got ? "none" : "grayscale(1)", animation: got ? "floaty 3s ease-in-out infinite" : "none" }}>{a.icon}</div>
+                <div style={{ fontSize: 13, fontWeight: 700, color: got ? T.cyan : T.muted }}>{a.name}</div>
+                <div style={{ fontSize: 11, color: T.muted, marginTop: 4, lineHeight: 1.4 }}>{a.desc}</div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ═══ AI CHAT COACH ════════════════════════════════════════════════════════ */
+
+function CoachChat({ user, goals, netWorth, onClose, lang }) {
+  const T2 = (k) => tr(k, lang);
+  const langName = (LANGS.find(l => l.code === lang) || {}).label || "English";
+  const greet = { en: `Hey ${user.name}. I'm your AI coach — I know your goals, spending and progress. Ask me anything. I'll be straight with you.`,
+    ro: `Salut ${user.name}. Sunt antrenorul tău AI — îți știu obiectivele, cheltuielile și progresul. Întreabă-mă orice. Voi fi direct cu tine.`,
+    es: `Hola ${user.name}. Soy tu coach IA — conozco tus metas, gastos y progreso. Pregúntame lo que sea. Seré directo contigo.`,
+    fr: `Salut ${user.name}. Je suis ton coach IA — je connais tes objectifs, dépenses et progrès. Demande-moi tout. Je serai franc avec toi.` };
+  const [msgs, setMsgs] = useState([{ role: "assistant", text: greet[lang] || greet.en }]);
+  const [input, setInput] = useState("");
+  const [busy, setBusy] = useState(false);
+  const endRef = useRef(null);
+  useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth" }); }, [msgs, busy]);
+
+  const send = async () => {
+    if (!input.trim() || busy) return;
+    const q = input.trim();
+    const next = [...msgs, { role: "user", text: q }];
+    setMsgs(next); setInput(""); setBusy(true);
+    const ctx = goals.map(g => {
+      const tot = g.incomes.reduce((s, i) => s + i.amount, 0);
+      return `• "${g.title}": ${$$(tot)}/${$$(g.amount)} (${((tot/g.amount)*100).toFixed(0)}%), ${daysLeft(g.deadline)} days left`;
+    }).join("\n");
+    try {
+      const sys = `You are Nastarz, a direct no-nonsense financial coach. Brutally honest, specific, motivating. Keep replies short (2-4 sentences). IMPORTANT: Reply ONLY in ${langName}.
+USER: ${user.name}, ${user.age}, works as ${user.job}. Hobbies: ${user.hobbies || "n/a"}. Net worth: ${$$(netWorth)}.
+${profileContext(user)}
+GOALS:\n${ctx}`;
+      const history = next.slice(1).map(m => ({ role: m.role === "user" ? "user" : "assistant", content: m.text }));
+      const res = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ model: "claude-sonnet-4-6", max_tokens: 1000, system: sys, messages: history }),
+      });
+      const data = await res.json();
+      setMsgs(m => [...m, { role: "assistant", text: data.content.map(b => b.text || "").join("").trim() }]);
+    } catch (e) { setMsgs(m => [...m, { role: "assistant", text: "..." }]); }
+    finally { setBusy(false); }
+  };
+
+  return (
+    <div className="screen-in" style={{ position: "fixed", inset: 0, background: T.bg0, zIndex: 400, maxWidth: 430, margin: "0 auto", display: "flex", flexDirection: "column" }}>
+      <Aurora />
+      <div style={{ padding: "52px 20px 16px", borderBottom: `1px solid ${T.border}`, display: "flex", justifyContent: "space-between", alignItems: "center", position: "relative", zIndex: 1 }}>
+        <div><div style={{ fontSize: 18, fontWeight: 700 }}>💬 {T2("coach")}</div><div style={{ fontSize: 12, color: T.cyan, marginTop: 2 }}>{T2("coachKnows")}</div></div>
+        <button onClick={onClose} style={{ background: "none", border: "none", color: T.muted, fontSize: 24, cursor: "pointer" }}>✕</button>
+      </div>
+      <div style={{ flex: 1, overflowY: "auto", padding: "20px 16px", position: "relative", zIndex: 1 }}>
+        {msgs.map((m, i) => (
+          <div key={i} style={{ display: "flex", justifyContent: m.role === "user" ? "flex-end" : "flex-start", marginBottom: 12 }}>
+            <div style={{ maxWidth: "82%", padding: "12px 15px", borderRadius: 18, fontSize: 15, lineHeight: 1.6,
+              background: m.role === "user" ? GRAD_BTN : "rgba(124,77,255,0.10)", color: m.role === "user" ? "#070312" : T.white,
+              fontWeight: m.role === "user" ? 600 : 400, border: m.role === "user" ? "none" : `1px solid ${T.border}`,
+              borderBottomRightRadius: m.role === "user" ? 5 : 18, borderBottomLeftRadius: m.role === "user" ? 18 : 5 }}>{m.text}</div>
+          </div>
+        ))}
+        {busy && <div style={{ color: T.cyan, fontSize: 13, padding: "4px 8px", animation: "pulseGlow 1.2s infinite" }}>{T2("thinking")}</div>}
+        <div ref={endRef} />
+      </div>
+      <div style={{ padding: "12px 16px 28px", borderTop: `1px solid ${T.border}`, display: "flex", gap: 10, position: "relative", zIndex: 1 }}>
+        <input className="neon-input" value={input} onChange={e => setInput(e.target.value)} onKeyDown={e => e.key === "Enter" && send()} placeholder={T2("askCoach")}
+          style={{ flex: 1, background: "rgba(14,5,38,0.6)", border: `1px solid ${T.border}`, borderRadius: 14, padding: "13px 15px", color: T.white, fontSize: 15, outline: "none", fontFamily: T.font }} />
+        <button onClick={send} disabled={busy || !input.trim()} style={{ width: 50, borderRadius: 14, border: "none", cursor: "pointer", background: GRAD_BTN, color: "#070312", fontSize: 20, opacity: busy || !input.trim() ? 0.4 : 1 }}>↑</button>
+      </div>
+    </div>
+  );
+}
+
+/* ═══ ACTION PLAN — full-screen interactive day-by-day program ════════════ */
+
+function fmtDay(dateStr) {
+  const d = new Date(dateStr + "T00:00:00");
+  return d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+}
+
+function PlanScreen({ user, goal, total, target, days, perDay, netWorth, lang,
+                      plan, setPlan, doneTasks, setDoneTasks, onClose }) {
+  const T2 = (k) => tr(k, lang);
+  const langName = (LANGS.find(l => l.code === lang) || {}).label || "English";
+  const [loading, setLoading] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [openDay, setOpenDay] = useState(0);
+
+  const allDays = (plan?.phases || []).flatMap(p => p?.days || []).filter(d => d && Array.isArray(d.tasks));
+  const allTaskKeys = allDays.flatMap((d, di) => d.tasks.map((_, ti) => `${d.date}_${ti}`));
+  const doneCount = allTaskKeys.filter(k => doneTasks[k]).length;
+  const totalTasks = allTaskKeys.length;
+  const planPct = totalTasks ? Math.round((doneCount / totalTasks) * 100) : 0;
+  const lastDate = allDays.length ? allDays[allDays.length - 1].date : today();
+
+  const [errMsg, setErrMsg] = useState("");
+
+  const toggle = (key) => setDoneTasks(d => { const nv = !d[key]; if (nv) playSound("task"); return { ...d, [key]: nv }; });
+
+  // Robust JSON extraction — handles truncation / stray text
+  const parseLoose = (raw) => {
+    let s = raw.trim();
+    // strip anything before first { and after last }
+    const a = s.indexOf("{"); const b = s.lastIndexOf("}");
+    if (a !== -1 && b !== -1 && b > a) s = s.slice(a, b + 1);
+    try { return JSON.parse(s); } catch (e) {}
+    // attempt repair of truncated arrays/objects: cut to last complete day object
+    try {
+      const daysStart = s.indexOf('"days"');
+      if (daysStart !== -1) {
+        const arrStart = s.indexOf("[", daysStart);
+        // find last full "}" that closes a day
+        let depth = 0, lastGood = -1;
+        for (let i = arrStart; i < s.length; i++) {
+          if (s[i] === "{") depth++;
+          else if (s[i] === "}") { depth--; if (depth === 0) lastGood = i; }
+        }
+        if (lastGood !== -1) {
+          const head = s.slice(0, arrStart + 1);
+          const body = s.slice(arrStart + 1, lastGood + 1);
+          const repaired = head + body + "]}";
+          return JSON.parse(repaired);
+        }
+      }
+    } catch (e) {}
+    throw new Error("parse failed");
+  };
+
+  const callPlan = async (startDate, isFirst) => {
+    const prompt = `You are an elite financial strategist building a DAY-BY-DAY action program. Be analytical and concrete, not generic. Address the user as "you". Tie tasks to their real job and skills.
+
+PERSON: ${user.name}, ${user.age}, works as ${user.job}. Hobbies/skills: ${user.hobbies || "n/a"}.
+${profileContext(user)}
+GOAL: "${goal.title}" — target ${$$(target)}. Currently ${$$(total)}, ${days} days left. Must average ~${$$(perDay)}/day. Net worth: ${$$(netWorth)}.
+
+Generate a 7-DAY block of the program starting ${startDate}.
+${isFirst ? "This is the START. Include a sharp 'analysis' field (3-4 sentences): the real math, the gap, what's realistic, where the money actually comes from given their job." : "This CONTINUES the plan — escalate intensity. Set 'analysis' to empty string."}
+
+Each day: 2-3 SPECIFIC tasks (concrete, with rough $ where relevant) and a short 'focus'. Lighter on weekends. Specific to ${user.job}. Keep tasks concise (one sentence each).
+
+Return ONLY valid minified JSON, no markdown, no trailing text:
+{"analysis":"${isFirst ? "..." : ""}","weekTheme":"...","days":[{"date":"${startDate}","focus":"...","tasks":["...","..."]}]}
+
+Use real consecutive calendar dates starting ${startDate}. Exactly 7 days.
+IMPORTANT: Write all "analysis", "weekTheme", "focus" and "tasks" text in ${langName}. Keep JSON keys in English.`;
+    const res = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ model: "claude-sonnet-4-6", max_tokens: 3000, messages: [{ role: "user", content: prompt }] }) });
+    if (!res.ok) throw new Error("API " + res.status);
+    const data = await res.json();
+    const raw = data.content.map(b => b.text || "").join("");
+    return parseLoose(raw);
+  };
+
+  const build = async () => {
+    setLoading(true); setErrMsg("");
+    try {
+      const block = await callPlan(today(), true);
+      if (!block.days || !block.days.length) throw new Error("no days");
+      setPlan({ analysis: block.analysis || "", phases: [{ theme: block.weekTheme || "Week 1", days: block.days }] });
+      setOpenDay(0);
+    } catch (e) { setErrMsg("The plan didn't generate cleanly. Tap to try again — it usually works on a second attempt."); }
+    finally { setLoading(false); }
+  };
+
+  const more = async () => {
+    setLoadingMore(true); setErrMsg("");
+    try {
+      const next = new Date(new Date(lastDate + "T00:00:00").getTime() + 86400000).toISOString().slice(0, 10);
+      const block = await callPlan(next, false);
+      if (!block.days || !block.days.length) throw new Error("no days");
+      setPlan(p => ({ ...p, phases: [...p.phases, { theme: block.weekTheme || "Next week", days: block.days }] }));
+    } catch (e) { setErrMsg("Couldn't extend the plan. Try again."); }
+    finally { setLoadingMore(false); }
+  };
+
+  return (
+    <div className="screen-in" style={{ position: "fixed", inset: 0, background: T.bg0, zIndex: 360, maxWidth: 430, margin: "0 auto", display: "flex", flexDirection: "column" }}>
+      <Aurora />
+      {/* header */}
+      <div style={{ padding: "52px 20px 14px", borderBottom: `1px solid ${T.border}`, position: "relative", zIndex: 1 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+          <div>
+            <div style={{ fontSize: 18, fontWeight: 700 }}>🗺️ {T2("actionPlan")}</div>
+            <div style={{ fontSize: 12, color: T.cyan, marginTop: 2 }}>{goal.title}</div>
+          </div>
+          <button onClick={onClose} style={{ background: "none", border: "none", color: T.muted, fontSize: 24, cursor: "pointer" }}>✕</button>
+        </div>
+        {plan?.phases?.length > 0 && (
+          <div style={{ marginTop: 14 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, color: T.muted, marginBottom: 6 }}>
+              <span>{doneCount} / {totalTasks} {T2("tasksDone")}</span><span style={{ color: T.lime, fontWeight: 700 }}>{planPct}%</span>
+            </div>
+            <div style={{ height: 7, background: "rgba(124,77,255,0.15)", borderRadius: 4, overflow: "hidden" }}>
+              <div style={{ height: "100%", width: `${planPct}%`, background: GRAD_BTN, borderRadius: 4, transition: "width .6s ease", boxShadow: "0 0 10px rgba(34,229,255,.5)" }} />
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div style={{ flex: 1, overflowY: "auto", padding: "18px 16px 40px", position: "relative", zIndex: 1 }}>
+        {!plan?.phases?.length && !loading && (
+          <div style={{ textAlign: "center", padding: "50px 20px" }}>
+            <div style={{ fontSize: 50, marginBottom: 16 }}>🧭</div>
+            <div style={{ fontSize: 18, fontWeight: 700, marginBottom: 10 }}>{T2("programTitle")}</div>
+            <div style={{ fontSize: 14, color: T.muted, lineHeight: 1.7, marginBottom: 28 }}>
+              <span style={{ color: T.cyan }}>{user.job}</span> · {goal.title}
+            </div>
+            <NeonBtn onClick={build}>{T2("buildProgram")}</NeonBtn>
+            {errMsg && <div onClick={build} style={{ marginTop: 16, fontSize: 13, color: T.amber, cursor: "pointer", lineHeight: 1.6 }}>{errMsg}</div>}
+          </div>
+        )}
+
+        {loading && <div style={{ textAlign: "center", padding: "60px 0", color: T.cyan, animation: "pulseGlow 1.2s infinite", fontSize: 14 }}>{T2("generating")}</div>}
+
+        {/* analysis block */}
+        {plan?.analysis && (
+          <div style={{ background: "rgba(34,229,255,0.07)", border: `1px solid ${T.cyan}`, borderRadius: 16, padding: "16px 18px", marginBottom: 20, boxShadow: "0 0 18px rgba(34,229,255,0.15)" }}>
+            <div style={{ fontSize: 11, color: T.cyan, textTransform: "uppercase", letterSpacing: 1.2, fontWeight: 700, marginBottom: 8 }}>📊 {T2("theAnalysis")}</div>
+            <div style={{ fontSize: 14, lineHeight: 1.75, color: T.white }}>{plan.analysis}</div>
+          </div>
+        )}
+
+        {/* phases → days */}
+        {plan?.phases?.map((phase, pi) => (
+          <div key={pi} style={{ marginBottom: 8 }}>
+            {phase.theme && (
+              <div style={{ fontSize: 12, fontWeight: 700, color: T.violet, textTransform: "uppercase", letterSpacing: 1, margin: "14px 4px 12px" }}>
+                ▸ {phase.theme}
+              </div>
+            )}
+            {(phase.days || []).filter(d => d && Array.isArray(d.tasks)).map((day, di) => {
+              const globalIdx = plan.phases.slice(0, pi).reduce((s, p) => s + (p.days?.length || 0), 0) + di;
+              const isOpen = openDay === globalIdx;
+              const dayKeys = day.tasks.map((_, ti) => `${day.date}_${ti}`);
+              const dayDone = dayKeys.filter(k => doneTasks[k]).length;
+              const allDone = dayDone === day.tasks.length && day.tasks.length > 0;
+              return (
+                <div key={day.date} style={{ marginBottom: 10, borderRadius: 16, overflow: "hidden", border: `1px solid ${allDone ? T.lime : T.border}`, background: T.glass, backdropFilter: "blur(12px)" }}>
+                  <div onClick={() => setOpenDay(isOpen ? -1 : globalIdx)} style={{ padding: "14px 16px", cursor: "pointer", display: "flex", alignItems: "center", gap: 12 }}>
+                    <div style={{ flexShrink: 0, width: 38, height: 38, borderRadius: 11, background: allDone ? T.lime : "rgba(124,77,255,0.12)", color: allDone ? "#070312" : T.cyan, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", fontWeight: 700, lineHeight: 1 }}>
+                      {allDone ? <span style={{ fontSize: 18 }}>✓</span> : <><span style={{ fontSize: 9, opacity: .7 }}>DAY</span><span style={{ fontSize: 15 }}>{globalIdx + 1}</span></>}
+                    </div>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ fontSize: 13, fontWeight: 700 }}>{fmtDay(day.date)}</div>
+                      <div style={{ fontSize: 12, color: T.muted, marginTop: 2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{day.focus}</div>
+                    </div>
+                    <div style={{ fontSize: 11, color: dayDone ? T.lime : T.muted, fontWeight: 600 }}>{dayDone}/{day.tasks.length}</div>
+                    <div style={{ color: T.muted, fontSize: 12 }}>{isOpen ? "▲" : "▼"}</div>
+                  </div>
+                  {isOpen && (
+                    <div style={{ padding: "0 16px 14px 16px" }}>
+                      {day.tasks.map((task, ti) => {
+                        const key = `${day.date}_${ti}`;
+                        const done = !!doneTasks[key];
+                        return (
+                          <div key={ti} onClick={() => toggle(key)} style={{ display: "flex", gap: 11, padding: "10px 0", cursor: "pointer", borderTop: `1px solid ${T.border}` }}>
+                            <div style={{ flexShrink: 0, width: 22, height: 22, borderRadius: 7, marginTop: 1, border: `2px solid ${done ? T.lime : T.muted}`, background: done ? T.lime : "transparent", display: "flex", alignItems: "center", justifyContent: "center", color: "#070312", fontSize: 13, fontWeight: 700, transition: "all .15s" }}>{done ? "✓" : ""}</div>
+                            <div style={{ fontSize: 13.5, lineHeight: 1.55, color: done ? T.muted : T.white, textDecoration: done ? "line-through" : "none", flex: 1 }}>{task}</div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        ))}
+
+        {/* extend */}
+        {plan?.phases?.length > 0 && (
+          <NeonBtn ghost onClick={more} style={{ marginTop: 14 }}>{loadingMore ? "⏳…" : "＋ " + T2("nextDays")}</NeonBtn>
+        )}
+        {errMsg && plan?.phases?.length > 0 && <div style={{ marginTop: 12, fontSize: 13, color: T.amber, textAlign: "center" }}>{errMsg}</div>}
+      </div>
+    </div>
+  );
+}
+
+/* ═══ SPENDING BREAKDOWN ═══════════════════════════════════════════════════ */
+
+function SpendingBreakdown({ expenses, lang, onAnalyze, advice, loading }) {
+  const T2 = (k) => tr(k, lang);
+  const byCat = {};
+  expenses.forEach(e => { byCat[e.category] = (byCat[e.category] || 0) + e.amount; });
+  const total = expenses.reduce((s, e) => s + e.amount, 0);
+  const rows = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+  const palette = [T.cyan, T.magenta, T.violet, T.amber, T.lime, T.red, "#6EE7F0", "#C77DFF"];
+
+  return (
+    <Glass>
+      <SectionLabel right={<span style={{ fontSize: 12, color: T.red, fontWeight: 700 }}>{$$(total)}</span>}>{T2("spendingTitle")}</SectionLabel>
+      {rows.length === 0 ? (
+        <div style={{ fontSize: 13, color: T.muted, lineHeight: 1.7 }}>{T2("noSpending")}</div>
+      ) : (
+        <>
+          <div style={{ fontSize: 12, color: T.muted, marginBottom: 14 }}>{T2("spendingSub")}</div>
+          {rows.map(([cat, amt], idx) => {
+            const pct = total ? Math.round((amt / total) * 100) : 0;
+            const color = palette[idx % palette.length];
+            return (
+              <div key={cat} style={{ marginBottom: 13 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
+                  <span style={{ fontSize: 14 }}>{cat}</span>
+                  <span style={{ fontSize: 13, fontWeight: 600 }}>{$$(amt)} <span style={{ color: T.muted, fontSize: 12 }}>· {pct}%</span></span>
+                </div>
+                <div style={{ height: 8, background: "rgba(124,77,255,0.1)", borderRadius: 4, overflow: "hidden" }}>
+                  <div style={{ height: "100%", width: `${pct}%`, background: color, borderRadius: 4, transition: "width .7s ease", boxShadow: `0 0 8px ${color}66` }} />
+                </div>
+              </div>
+            );
+          })}
+          {advice ? (
+            <div style={{ marginTop: 16, background: "rgba(255,92,122,0.07)", border: `1px solid ${T.red}`, borderRadius: 14, padding: "14px 16px" }}>
+              <div style={{ fontSize: 11, color: T.red, textTransform: "uppercase", letterSpacing: 1, fontWeight: 700, marginBottom: 8 }}>💡 {T2("spendingAdvice")}</div>
+              <div style={{ fontSize: 14, lineHeight: 1.7 }}>{advice}</div>
+            </div>
+          ) : (
+            <NeonBtn ghost onClick={onAnalyze} style={{ marginTop: 14 }}>{loading ? T2("generating") : T2("analyzeSpending")}</NeonBtn>
+          )}
+        </>
+      )}
+    </Glass>
+  );
+}
+
+/* ═══ PROFILE MENU (slide-in from left) ════════════════════════════════════ */
+
+function ProfileMenu({ user, setUser, lang, setLang, currency, setCurrency, soundEnabled, setSoundEnabled, unlocked, onClose, onShowAch }) {
+  const T2 = (k) => tr(k, lang);
+  const [editing, setEditing] = useState(false);
+  const [avatarPicker, setAvatarPicker] = useState(false);
+  const [f, setF] = useState({ ...user });
+  const set = k => v => setF(p => ({ ...p, [k]: v }));
+  const save = () => { if (f.name?.trim()) { setUser({ ...f }); setEditing(false); } };
+  const myAv = avatarById(user.avatar);
+  const isUnlocked = (av) => !av.lock || unlocked.includes(av.lock);
+  const pickAvatar = (av) => { if (isUnlocked(av)) { setUser({ ...user, avatar: av.id }); playSound("task"); } };
+
+  return (
+    <div style={{ position: "fixed", inset: 0, zIndex: 500, display: "flex" }}>
+      <div onClick={onClose} style={{ position: "absolute", inset: 0, background: "rgba(7,3,18,0.7)", backdropFilter: "blur(4px)" }} />
+      <div className="slide-in" style={{ position: "relative", width: "82%", maxWidth: 330, height: "100%", background: "rgba(16,6,34,0.98)", borderRight: `1px solid ${T.border}`, padding: "52px 22px 30px", overflowY: "auto", backdropFilter: "blur(20px)" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 24 }}>
+          <div className="grad-text" style={{ fontFamily: T.display, fontSize: 24, letterSpacing: 3, fontWeight: 800 }}>NASTARZ</div>
+          <button onClick={onClose} style={{ background: "none", border: "none", color: T.muted, fontSize: 24, cursor: "pointer" }}>✕</button>
+        </div>
+
+        {/* avatar */}
+        <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 18 }}>
+          <button onClick={() => setAvatarPicker(p => !p)} style={{ width: 60, height: 60, borderRadius: "50%", background: myAv ? myAv.bg : GRAD_BTN, display: "flex", alignItems: "center", justifyContent: "center", fontSize: myAv ? 30 : 24, fontWeight: 800, color: "#0B0620", border: `2px solid ${T.cyan}`, cursor: "pointer", boxShadow: "0 0 16px rgba(61,235,255,0.3)", padding: 0 }}>
+            {myAv ? <CharAvatar type={myAv.char} size={46} /> : (user.name || "?").charAt(0).toUpperCase()}
+          </button>
+          <div>
+            <div style={{ fontSize: 18, fontWeight: 700 }}>{user.name}</div>
+            <div style={{ fontSize: 13, color: T.muted }}>{user.job}</div>
+            <button onClick={() => setAvatarPicker(p => !p)} style={{ background: "none", border: "none", color: T.cyan, fontSize: 12, cursor: "pointer", padding: 0, marginTop: 3, fontFamily: T.font, fontWeight: 600 }}>{T2("chooseAvatar")} ›</button>
+          </div>
+        </div>
+
+        {/* avatar picker grid */}
+        {avatarPicker && (
+          <div className="float-in" style={{ marginBottom: 22, padding: 14, background: "rgba(140,100,255,0.06)", borderRadius: 16, border: `1px solid ${T.border}` }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 10 }}>
+              {AVATARS.map(av => {
+                const ok = isUnlocked(av);
+                const sel = user.avatar === av.id;
+                return (
+                  <button key={av.id} onClick={() => pickAvatar(av)} title={ok ? "" : T2("lockedAvatar")} style={{
+                    aspectRatio: "1", borderRadius: "50%", border: sel ? `2px solid ${T.cyan}` : `1px solid ${T.border}`,
+                    background: ok ? av.bg : "rgba(154,144,188,0.12)", display: "flex", alignItems: "center", justifyContent: "center",
+                    fontSize: 18, cursor: ok ? "pointer" : "not-allowed", position: "relative", padding: 0, overflow: "hidden",
+                    filter: ok ? "none" : "grayscale(1)", opacity: ok ? 1 : 0.55,
+                    boxShadow: sel ? "0 0 12px rgba(61,235,255,0.5)" : "none" }}>
+                    {ok ? <CharAvatar type={av.char} size={46} /> : "🔒"}
+                  </button>
+                );
+              })}
+            </div>
+            <div style={{ fontSize: 11, color: T.muted, marginTop: 10, lineHeight: 1.5 }}>🔒 {T2("lockedAvatar")}</div>
+          </div>
+        )}
+
+        {/* profile section */}
+        <div style={{ fontSize: 11, color: T.violet, textTransform: "uppercase", letterSpacing: 1.4, fontWeight: 700, marginBottom: 12 }}>{T2("profile")}</div>
+        {editing ? (
+          <div style={{ marginBottom: 20 }}>
+            <Field label={T2("yourName")}><TextInput value={f.name || ""} onChange={set("name")} /></Field>
+            <Field label={T2("age")}><TextInput value={f.age || ""} onChange={set("age")} type="number" /></Field>
+            <Field label={T2("whatYouDo")}><TextInput value={f.job || ""} onChange={set("job")} /></Field>
+            <Field label={T2("skills")}><TextInput value={f.hobbies || ""} onChange={set("hobbies")} /></Field>
+
+            <div style={{ fontSize: 11, color: T.cyan, textTransform: "uppercase", letterSpacing: 1.4, fontWeight: 700, margin: "22px 0 6px" }}>{T2("finances")}</div>
+            <div style={{ fontSize: 11.5, color: T.muted, lineHeight: 1.6, marginBottom: 16 }}>{T2("financesHint")}</div>
+
+            <Field label={T2("monthlyIncome")}><TextInput value={f.monthlyIncome || ""} onChange={set("monthlyIncome")} type="number" placeholder="0" prefix={curSymbol()} /></Field>
+            <Field label={T2("fixedCosts")}><TextInput value={f.fixedCosts || ""} onChange={set("fixedCosts")} type="number" placeholder="0" prefix={curSymbol()} /></Field>
+            <div style={{ fontSize: 11, color: T.muted, marginTop: -10, marginBottom: 16 }}>{T2("fixedCostsHint")}</div>
+            <Field label={T2("currentDebt")}><TextInput value={f.debt || ""} onChange={set("debt")} type="number" placeholder="0" prefix={curSymbol()} /></Field>
+            <Field label={T2("currentSavings")}><TextInput value={f.savings || ""} onChange={set("savings")} type="number" placeholder="0" prefix={curSymbol()} /></Field>
+
+            <Field label={T2("housing")}>
+              <div style={{ display: "flex", gap: 7 }}>
+                {[["rent", T2("housing_rent")], ["own", T2("housing_own")], ["family", T2("housing_family")]].map(([v, lbl]) => (
+                  <button key={v} onClick={() => set("housing")(v)} style={{ flex: 1, padding: "10px 4px", borderRadius: 11, fontSize: 12, cursor: "pointer", fontFamily: T.font,
+                    background: f.housing === v ? "rgba(61,235,255,0.12)" : "rgba(140,100,255,0.05)", border: `1px solid ${f.housing === v ? T.cyan : T.border}`, color: f.housing === v ? T.cyan : T.white, fontWeight: f.housing === v ? 700 : 400 }}>{lbl}</button>
+                ))}
+              </div>
+            </Field>
+            <Field label={T2("dependents")}><TextInput value={f.dependents || ""} onChange={set("dependents")} type="number" placeholder="0" /></Field>
+
+            <Field label={T2("risk")}>
+              <div style={{ display: "flex", gap: 7 }}>
+                {[["low", T2("risk_low")], ["mid", T2("risk_mid")], ["high", T2("risk_high")]].map(([v, lbl]) => (
+                  <button key={v} onClick={() => set("risk")(v)} style={{ flex: 1, padding: "10px 4px", borderRadius: 11, fontSize: 12, cursor: "pointer", fontFamily: T.font,
+                    background: f.risk === v ? "rgba(61,235,255,0.12)" : "rgba(140,100,255,0.05)", border: `1px solid ${f.risk === v ? T.cyan : T.border}`, color: f.risk === v ? T.cyan : T.white, fontWeight: f.risk === v ? 700 : 400 }}>{lbl}</button>
+                ))}
+              </div>
+            </Field>
+            <Field label={T2("experience")}>
+              <div style={{ display: "flex", gap: 7 }}>
+                {[["beginner", T2("exp_beginner")], ["some", T2("exp_some")], ["pro", T2("exp_pro")]].map(([v, lbl]) => (
+                  <button key={v} onClick={() => set("experience")(v)} style={{ flex: 1, padding: "10px 4px", borderRadius: 11, fontSize: 12, cursor: "pointer", fontFamily: T.font,
+                    background: f.experience === v ? "rgba(61,235,255,0.12)" : "rgba(140,100,255,0.05)", border: `1px solid ${f.experience === v ? T.cyan : T.border}`, color: f.experience === v ? T.cyan : T.white, fontWeight: f.experience === v ? 700 : 400 }}>{lbl}</button>
+                ))}
+              </div>
+            </Field>
+            <Field label={T2("avoidLabel")}><TextInput value={f.avoid || ""} onChange={set("avoid")} placeholder={T2("avoidPh")} /></Field>
+
+            <NeonBtn onClick={save}>{T2("save")}</NeonBtn>
+          </div>
+        ) : (
+          <div style={{ marginBottom: 20 }}>
+            {[[T2("age"), user.age], [T2("whatYouDo"), user.job], [T2("skills"), user.hobbies || "—"]].map(([k, v]) => (
+              <div key={k} style={{ display: "flex", justifyContent: "space-between", padding: "10px 0", borderBottom: `1px solid ${T.border}`, gap: 12 }}>
+                <span style={{ fontSize: 13, color: T.muted, flexShrink: 0 }}>{k}</span>
+                <span style={{ fontSize: 13, fontWeight: 500, textAlign: "right" }}>{v}</span>
+              </div>
+            ))}
+            <NeonBtn ghost onClick={() => { setF({ ...user }); setEditing(true); }} style={{ marginTop: 14 }}>✎ {T2("editProfile")}</NeonBtn>
+          </div>
+        )}
+
+        {/* achievements shortcut */}
+        <button onClick={() => { onClose(); onShowAch(); }} style={{ width: "100%", display: "flex", justifyContent: "space-between", alignItems: "center", padding: "14px 0", borderTop: `1px solid ${T.border}`, borderBottom: `1px solid ${T.border}`, background: "none", cursor: "pointer", color: T.white, fontFamily: T.font, fontSize: 14, marginBottom: 20 }}>
+          <span>🏆 {T2("achievements")}</span>
+          <span style={{ color: T.amber, fontWeight: 700 }}>{unlocked.length}/{ACHIEVEMENTS.length}</span>
+        </button>
+
+        {/* currency */}
+        <div style={{ fontSize: 11, color: T.violet, textTransform: "uppercase", letterSpacing: 1.4, fontWeight: 700, marginBottom: 12 }}>{T2("currency")}</div>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8, marginBottom: 22 }}>
+          {Object.values(CURRENCIES).map(cu => (
+            <button key={cu.code} onClick={() => setCurrency(cu.code)} style={{
+              display: "flex", flexDirection: "column", alignItems: "center", gap: 3, padding: "11px 6px", borderRadius: 12, cursor: "pointer", fontFamily: T.font, fontSize: 12,
+              background: currency === cu.code ? "rgba(34,229,255,0.1)" : "rgba(124,77,255,0.05)",
+              border: `1px solid ${currency === cu.code ? T.cyan : T.border}`, color: currency === cu.code ? T.cyan : T.white, fontWeight: currency === cu.code ? 700 : 400 }}>
+              <span style={{ fontSize: 18 }}>{cu.flag}</span> {cu.code}
+            </button>
+          ))}
+        </div>
+        <div style={{ fontSize: 11, color: T.muted, marginTop: -12, marginBottom: 22, lineHeight: 1.5 }}>
+          {currency === "USD" ? "1 USD" : `1 USD ≈ ${(RATES[currency] || 1).toFixed(2)} ${currency}`} · {tr("currency", lang)} live
+        </div>
+
+        {/* language */}
+        <div style={{ fontSize: 11, color: T.violet, textTransform: "uppercase", letterSpacing: 1.4, fontWeight: 700, marginBottom: 12 }}>{T2("language")}</div>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+          {LANGS.map(l => (
+            <button key={l.code} onClick={() => setLang(l.code)} style={{
+              display: "flex", alignItems: "center", gap: 8, padding: "11px 12px", borderRadius: 12, cursor: "pointer", fontFamily: T.font, fontSize: 13,
+              background: lang === l.code ? "rgba(34,229,255,0.1)" : "rgba(124,77,255,0.05)",
+              border: `1px solid ${lang === l.code ? T.cyan : T.border}`, color: lang === l.code ? T.cyan : T.white, fontWeight: lang === l.code ? 700 : 400 }}>
+              <span style={{ fontSize: 16 }}>{l.flag}</span> {l.label}
+            </button>
+          ))}
+        </div>
+
+        {/* sound toggle */}
+        <div style={{ fontSize: 11, color: T.violet, textTransform: "uppercase", letterSpacing: 1.4, fontWeight: 700, margin: "22px 0 12px" }}>{T2("sound")}</div>
+        <button onClick={() => { const nv = !soundEnabled; setSoundEnabled(nv); setSoundOn(nv); if (nv) playSound("task"); }} style={{
+          width: "100%", display: "flex", justifyContent: "space-between", alignItems: "center", padding: "13px 16px", borderRadius: 12, cursor: "pointer", fontFamily: T.font, fontSize: 14,
+          background: soundEnabled ? "rgba(34,229,255,0.1)" : "rgba(124,77,255,0.05)",
+          border: `1px solid ${soundEnabled ? T.cyan : T.border}`, color: soundEnabled ? T.cyan : T.muted, fontWeight: 600 }}>
+          <span>{soundEnabled ? "🔊 " + T2("soundOn") : "🔇 " + T2("soundOff")}</span>
+          <span style={{ width: 42, height: 24, borderRadius: 12, background: soundEnabled ? T.cyan : "rgba(124,77,255,0.2)", position: "relative", transition: "background .2s" }}>
+            <span style={{ position: "absolute", top: 3, left: soundEnabled ? 21 : 3, width: 18, height: 18, borderRadius: "50%", background: "#fff", transition: "left .2s" }} />
+          </span>
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function Dashboard({ user, setUser, lang, setLang, currency, setCurrency, soundEnabled, setSoundEnabled, goals, setGoals, expenses, setExpenses, streak, unlocked,
+                    plans, setPlans, planTasks, setPlanTasks, onAddGoal }) {
+  const [active, setActive] = useState(goals[0]?.id);
+  const [modal, setModal] = useState(false);
+  const [chat, setChat] = useState(false);
+  const [achModal, setAchModal] = useState(false);
+  const [tips, setTips] = useState({});
+  const [loadTips, setLoadTips] = useState(false);
+  const [histOpen, setHistOpen] = useState(false);
+  const [toast, setToast] = useState(null);
+  const [planOpen, setPlanOpen] = useState(false);
+  const [confirm, setConfirm] = useState(null);
+  const [editing, setEditing] = useState(null);
+  const [delGoalConfirm, setDelGoalConfirm] = useState(false);
+  const [langMenu, setLangMenu] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [editProfile, setEditProfile] = useState(false);
+  const [spendAdvice, setSpendAdvice] = useState(null);
+  const [loadSpend, setLoadSpend] = useState(false);
+  const [confetti, setConfetti] = useState(false);
+  const celebrate = () => { setConfetti(true); setTimeout(() => setConfetti(false), 3200); };
+  const T2 = (k) => tr(k, lang);
+
+  const goal = goals.find(g => g.id === active) || goals[0];
+  if (!goal) return null;
+  const incomes = goal.incomes;
+  const grossIncome = incomes.reduce((s, i) => s + i.amount, 0);
+  const grandExpense = expenses.reduce((s, e) => s + e.amount, 0);
+  const total = Math.max(grossIncome - grandExpense, 0);  // net progress toward goal
+  const target = parseFloat(goal.amount) || 1;
+  const pct = Math.min((total / target) * 100, 100);
+  const days = daysLeft(goal.deadline);
+  const remaining = Math.max(target - total, 0);
+  const perDay = days > 0 ? remaining / days : 0;
+
+  const grandIncome = goals.reduce((s, g) => s + g.incomes.reduce((a, i) => a + i.amount, 0), 0);
+  const netWorth = grandIncome - grandExpense;
+
+  const animPct = useAnimatedNumber(Math.round(pct), 1100);
+  const animTotal = useAnimatedNumber(Math.round(total), 900);
+  const animNet = useAnimatedNumber(Math.round(netWorth), 900);
+
+  const fire = (msg, dur = 2400) => { setToast(msg); setTimeout(() => setToast(null), dur); };
+
+  const addIncome = (inc) => {
+    const before = total;
+    setGoals(gs => gs.map(g => g.id === goal.id ? { ...g, incomes: [...g.incomes, inc] } : g));
+    const after = before + inc.amount;
+    const ms = [25, 50, 75, 100].find(m => (before / target) * 100 < m && (after / target) * 100 >= m);
+    if (ms === 100) {
+      playSound("goal");
+      celebrate();
+      fire("Goal reached: " + goal.title + " 🎉", 4000);
+    } else if (ms) {
+      playSound("income");
+      celebrate();
+      fire(ms + "% to " + goal.title + " 🔥", 4000);
+    } else {
+      playSound("income");
+      fire("+" + $$(inc.amount) + " logged 💪");
+    }
+  };
+  const addExpense = (exp) => { setExpenses(es => [...es, exp]); playSound("expense"); fire("−" + $$(exp.amount) + " expense logged"); };
+
+  const deleteIncome = (incId) => {
+    setGoals(gs => gs.map(g => g.id === goal.id ? { ...g, incomes: g.incomes.filter(i => i.id !== incId) } : g));
+    fire("Income removed");
+  };
+  const editIncome = (incId, newAmount) => {
+    setGoals(gs => gs.map(g => g.id === goal.id ? { ...g, incomes: g.incomes.map(i => i.id === incId ? { ...i, amount: newAmount } : i) } : g));
+    fire("Income updated");
+  };
+  const deleteExpense = (expId) => { setExpenses(es => es.filter(e => e.id !== expId)); fire("Expense removed"); };
+
+  const deleteGoal = () => {
+    const remaining = goals.filter(g => g.id !== goal.id);
+    setGoals(remaining);
+    setPlans(p => { const c = { ...p }; delete c[goal.id]; return c; });
+    setPlanTasks(p => { const c = { ...p }; delete c[goal.id]; return c; });
+    setActive(remaining[0]?.id);
+    setDelGoalConfirm(false);
+    if (remaining.length === 0) onAddGoal();
+    fire("✓");
+  };
+
+  const langName = (LANGS.find(l => l.code === lang) || {}).label || "English";
+  const fetchTips = async () => {
+    setLoadTips(true);
+    try {
+      const prompt = `Direct financial coach. Give 3 specific actionable tips. Mention their job, hobbies & goal directly. No generic advice.
+Person: ${user.name}, ${user.age}, job: ${user.job}, hobbies: ${user.hobbies || "n/a"}
+${profileContext(user)}
+Goal: "${goal.title}" target ${$$(target)}, deadline ${goal.deadline} (${days} days left)
+Progress: ${$$(total)} (${pct.toFixed(0)}%). Needs ${$$(perDay)}/day. Net worth ${$$(netWorth)}.
+Write all text in ${langName}. Return ONLY valid JSON, no markdown: [{"title":"Bold title","tip":"2-3 sentences","action":"one step today"}]`;
+      const res = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ model: "claude-sonnet-4-6", max_tokens: 1000, messages: [{ role: "user", content: prompt }] }) });
+      const data = await res.json();
+      const raw = data.content.map(b => b.text || "").join("").replace(/```json|```/g, "").trim();
+      setTips(t => ({ ...t, [goal.id]: JSON.parse(raw) }));
+    } catch (e) { setTips(t => ({ ...t, [goal.id]: [{ title: "Connection issue", tip: "Couldn't load.", action: "Try again." }] })); }
+    finally { setLoadTips(false); }
+  };
+
+  const goalTips = tips[goal.id];
+
+  const analyzeSpending = async () => {
+    setLoadSpend(true);
+    try {
+      const byCat = {};
+      expenses.forEach(e => { byCat[e.category] = (byCat[e.category] || 0) + e.amount; });
+      const breakdown = Object.entries(byCat).map(([c, a]) => `${c}: ${$$(a)}`).join(", ");
+      const prompt = `You are a sharp financial coach. Look at this person's spending breakdown and give ONE short, direct paragraph (3-4 sentences) of honest advice: which categories are too high, what to cut, what's fine. Be specific and tie it to their goal.
+Person: ${user.name}, ${user.age}, ${user.job}. Goal: "${goal.title}" (${$$(target)}).
+Spending: ${breakdown}. Total spent ${$$(grandExpense)}, total earned ${$$(grandIncome)}.
+Write in ${langName}. Plain text only, no markdown.`;
+      const res = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ model: "claude-sonnet-4-6", max_tokens: 600, messages: [{ role: "user", content: prompt }] }) });
+      const data = await res.json();
+      setSpendAdvice(data.content.map(b => b.text || "").join("").trim());
+    } catch (e) { setSpendAdvice("..."); }
+    finally { setLoadSpend(false); }
+  };
+
+  return (
+    <div style={{ paddingBottom: 120, position: "relative", zIndex: 1 }}>
+      {/* header */}
+      <div style={{ padding: "52px 16px 10px", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 9, minWidth: 0, flex: 1 }}>
+          <button onClick={() => setMenuOpen(true)} style={{ width: 40, height: 40, borderRadius: "50%", background: avatarById(user.avatar) ? avatarById(user.avatar).bg : GRAD_BTN, border: `2px solid ${T.cyan}`, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", padding: 0, overflow: "hidden", flexShrink: 0, color: "#0B0620", fontSize: 16, fontWeight: 800, boxShadow: "0 0 12px rgba(61,235,255,0.3)" }}>
+            {avatarById(user.avatar) ? <CharAvatar type={avatarById(user.avatar).char} size={36} /> : (user.name || "?").charAt(0).toUpperCase()}
+          </button>
+          <div style={{ minWidth: 0 }}>
+            <div className="grad-text" style={{ fontSize: 11, fontFamily: T.display, letterSpacing: 2, fontWeight: 800 }}>NASTARZ</div>
+            <div style={{ fontSize: 17, fontWeight: 700, marginTop: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{T2("hey")}, {user.name} 👋</div>
+          </div>
+        </div>
+        <div style={{ display: "flex", gap: 6, position: "relative", flexShrink: 0 }}>
+          <button onClick={() => setLangMenu(m => !m)} style={{ width: 40, height: 40, borderRadius: "50%", background: "rgba(157,92,255,0.1)", border: `1px solid ${T.violet}`, fontSize: 16, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", padding: 0 }}>
+            {LANGS.find(l => l.code === lang)?.flag || "🌐"}
+          </button>
+          {langMenu && (
+            <div style={{ position: "absolute", top: 46, right: 0, background: "rgba(20,8,46,0.98)", border: `1px solid ${T.border}`, borderRadius: 14, padding: 6, zIndex: 120, backdropFilter: "blur(16px)", minWidth: 140 }}>
+              {LANGS.map(l => (
+                <button key={l.code} onClick={() => { setLang(l.code); setLangMenu(false); }} style={{
+                  display: "flex", alignItems: "center", gap: 8, width: "100%", padding: "10px 12px", borderRadius: 9,
+                  background: lang === l.code ? "rgba(34,229,255,0.1)" : "transparent", border: "none", cursor: "pointer",
+                  color: lang === l.code ? T.cyan : T.white, fontSize: 14, fontFamily: T.font, fontWeight: lang === l.code ? 700 : 400, textAlign: "left" }}>
+                  <span style={{ fontSize: 17 }}>{l.flag}</span> {l.label}
+                </button>
+              ))}
+            </div>
+          )}
+          <button onClick={() => setAchModal(true)} style={{ width: 40, height: 40, borderRadius: "50%", background: "rgba(255,178,61,0.1)", border: `1px solid ${T.amber}`, fontSize: 16, cursor: "pointer", position: "relative", display: "flex", alignItems: "center", justifyContent: "center", padding: 0 }}>
+            🏆<span style={{ position: "absolute", top: -4, right: -4, background: T.amber, color: "#070312", fontSize: 9, fontWeight: 700, borderRadius: 10, padding: "1px 4px" }}>{unlocked.length}</span>
+          </button>
+          <button onClick={() => setChat(true)} style={{ width: 40, height: 40, borderRadius: "50%", background: "rgba(34,229,255,0.12)", border: `1px solid ${T.cyan}`, fontSize: 17, cursor: "pointer", animation: "glowPulse 2.6s ease-in-out infinite", display: "flex", alignItems: "center", justifyContent: "center", padding: 0 }}>💬</button>
+        </div>
+      </div>
+
+      {/* net worth + streak strip */}
+      <div style={{ display: "flex", gap: 10, padding: "8px 16px 14px" }}>
+        <div style={{ flex: 1, background: T.glass, border: `1px solid ${T.border}`, borderRadius: 16, padding: "12px 14px", backdropFilter: "blur(12px)" }}>
+          <div style={{ fontSize: 10, color: T.muted, textTransform: "uppercase", letterSpacing: 1 }}>{T2("netWorth")}</div>
+          <div style={{ fontSize: 21, fontWeight: 700, color: netWorth >= 0 ? T.lime : T.red, marginTop: 2 }}>{$$(animNet)}</div>
+          <div style={{ fontSize: 10, color: T.muted, marginTop: 2 }}>{$$(grandIncome)} {T2("inOut")}</div>
+        </div>
+        <div style={{ width: 96, background: T.glass, border: `1px solid ${streak > 0 ? T.amber : T.border}`, borderRadius: 16, padding: "12px 10px", backdropFilter: "blur(12px)", textAlign: "center" }}>
+          <div style={{ fontSize: 10, color: T.muted, textTransform: "uppercase", letterSpacing: 1 }}>{T2("streak")}</div>
+          <div style={{ fontSize: 22, fontWeight: 700, color: streak > 0 ? T.amber : T.muted, marginTop: 2 }}>{streak}🔥</div>
+          <div style={{ fontSize: 9, color: T.muted }}>{streak === 1 ? T2("day") : T2("days")}</div>
+        </div>
+      </div>
+
+      {/* goal tabs */}
+      <div style={{ display: "flex", gap: 8, overflowX: "auto", padding: "0 16px 16px" }}>
+        {goals.map(g => {
+          const sel = g.id === active;
+          return <button key={g.id} onClick={() => setActive(g.id)} style={{
+            flexShrink: 0, padding: "9px 16px", borderRadius: 20, fontSize: 13, cursor: "pointer",
+            background: sel ? GRAD_BTN : "rgba(124,77,255,0.06)", color: sel ? "#070312" : T.white,
+            border: `1px solid ${sel ? "transparent" : T.border}`, fontWeight: sel ? 700 : 400, fontFamily: T.font, whiteSpace: "nowrap" }}>{g.title}</button>;
+        })}
+        <button onClick={onAddGoal} style={{ flexShrink: 0, padding: "9px 16px", borderRadius: 20, fontSize: 13, cursor: "pointer", background: "transparent", color: T.cyan, border: `1px dashed ${T.cyan}`, fontFamily: T.font, fontWeight: 600 }}>+ Goal</button>
+      </div>
+
+      {/* ring */}
+      <Glass>
+        <div style={{ textAlign: "center" }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, marginBottom: 18 }}>
+            <div style={{ fontSize: 11, color: T.violet, textTransform: "uppercase", letterSpacing: 1.6, fontWeight: 700 }}>{goal.title}</div>
+            <button onClick={() => setDelGoalConfirm(true)} style={{ background: "none", border: "none", color: T.muted, fontSize: 12, cursor: "pointer", opacity: 0.6, padding: 0 }}>🗑</button>
+          </div>
+          <div className="pop-in" style={{ position: "relative", display: "inline-block", marginBottom: 20 }}>
+            <Ring pct={pct} />
+            <div style={{ position: "absolute", top: "50%", left: "50%", transform: "translate(-50%,-50%)", textAlign: "center", pointerEvents: "none" }}>
+              <div className="grad-text" style={{ fontFamily: T.display, fontSize: 42, lineHeight: 1, fontWeight: 800 }}>{Math.round(animPct)}%</div>
+              <div style={{ fontSize: 10, color: T.muted, marginTop: 4, textTransform: "uppercase", letterSpacing: 0.5 }}>{T2("toGoal")}</div>
+              <div style={{ fontSize: 14, fontWeight: 600, marginTop: 5 }}>{$$(animTotal)} / {$$(target)}</div>
+            </div>
+          </div>
+          <div className="stagger" style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10 }}>
+            {[{ v: $$(remaining), l: T2("remaining"), c: T.cyan }, { v: days + "d", l: T2("daysLeft"), c: T.violet },
+              { v: $$(perDay) + "/d", l: T2("needDay"), c: perDay > 0 ? T.amber : T.lime }].map(s => (
+              <div key={s.l} className="card-hover" style={{ background: "rgba(140,100,255,0.08)", borderRadius: 14, padding: "11px 4px", border: `1px solid ${T.border}` }}>
+                <div style={{ fontSize: 15, fontWeight: 700, color: s.c }}>{s.v}</div>
+                <div style={{ fontSize: 10, color: T.muted, marginTop: 3 }}>{s.l}</div>
+              </div>
+            ))}
+          </div>
+          <NeonBtn onClick={() => setPlanOpen(true)} style={{ marginTop: 16 }}>🗺️ {plans[goal.id]?.phases?.length ? T2("openPlan") : T2("buildPlan")}</NeonBtn>
+        </div>
+      </Glass>
+
+      {incomes.length >= 1 && <Glass><SectionLabel>{T2("progressTime")}</SectionLabel><IncomeChart incomes={incomes} target={target} /></Glass>}
+
+      {/* AI tips */}
+      <Glass>
+        <SectionLabel right={goalTips ? <span style={{ fontSize: 11, color: T.lime }}>✓ {T2("personalized")}</span> : null}>{T2("aiTips")}</SectionLabel>
+        {!goalTips ? (
+          <>
+            <div style={{ fontSize: 14, color: T.muted, lineHeight: 1.75, marginBottom: 18 }}>{T2("tipsIntro")}</div>
+            <NeonBtn ghost onClick={fetchTips}>{loadTips ? T2("generating") : T2("getTips")}</NeonBtn>
+          </>
+        ) : (
+          <>
+            {goalTips.map((t, i) => (
+              <div key={i} style={{ background: "rgba(124,77,255,0.07)", borderRadius: 16, padding: "14px 16px", marginBottom: 10, borderLeft: `3px solid ${T.cyan}`, border: `1px solid ${T.border}` }}>
+                <div style={{ fontSize: 14, fontWeight: 700, color: T.cyan, marginBottom: 7 }}>{t.title}</div>
+                <div style={{ fontSize: 14, lineHeight: 1.7, marginBottom: 9 }}>{t.tip}</div>
+                <div style={{ fontSize: 13, color: T.magenta, fontWeight: 500 }}>→ {t.action}</div>
+              </div>
+            ))}
+            <NeonBtn ghost onClick={fetchTips} style={{ marginTop: 6 }}>{loadTips ? "⏳…" : T2("refresh")}</NeonBtn>
+          </>
+        )}
+      </Glass>
+
+      {/* expenses summary */}
+      {expenses.length > 0 && (
+        <Glass>
+          <SectionLabel right={<span style={{ fontSize: 12, color: T.red, fontWeight: 700 }}>{$$(grandExpense)}</span>}>{T2("recentExp")}</SectionLabel>
+          {expenses.slice().reverse().slice(0, 4).map((e, i) => (
+            <div key={e.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, padding: "11px 0", borderTop: i > 0 ? `1px solid ${T.border}` : "none" }}>
+              <div style={{ flex: 1, minWidth: 0 }}><div style={{ fontSize: 14, fontWeight: 500, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{e.source}</div><div style={{ fontSize: 11, color: T.muted, marginTop: 3 }}>{e.date} · {e.category}</div></div>
+              <div style={{ fontSize: 15, fontWeight: 700, color: T.red }}>−{$$(e.amount)}</div>
+              <button onClick={() => setConfirm({ msg: T2("delete") + " " + $$(e.amount) + "?", onYes: () => deleteExpense(e.id) })} style={{ background: "rgba(255,92,122,0.1)", border: "1px solid rgba(255,92,122,0.3)", borderRadius: 9, width: 30, height: 30, cursor: "pointer", color: T.red, fontSize: 14 }}>🗑</button>
+            </div>
+          ))}
+        </Glass>
+      )}
+
+      {/* spending breakdown by category */}
+      {expenses.length > 0 && (
+        <SpendingBreakdown expenses={expenses} lang={lang} onAnalyze={analyzeSpending} advice={spendAdvice} loading={loadSpend} />
+      )}
+
+      {/* income log */}
+      {incomes.length > 0 ? (
+        <Glass>
+          <div onClick={() => setHistOpen(h => !h)} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", cursor: "pointer" }}>
+            <span style={{ fontSize: 11, fontWeight: 700, color: T.violet, textTransform: "uppercase", letterSpacing: 1.4 }}>{T2("incomeLog")}</span>
+            <span style={{ fontSize: 12, color: T.cyan, fontWeight: 500 }}>{histOpen ? T2("hide") : `▼ ${incomes.length}`}</span>
+          </div>
+          {histOpen && <div style={{ marginTop: 16 }}>
+            {incomes.slice().reverse().map((inc, i) => (
+              <div key={inc.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, padding: "13px 0", borderTop: i > 0 ? `1px solid ${T.border}` : "none" }}>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ fontSize: 14, fontWeight: 500, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{inc.source}</div>
+                  <div style={{ fontSize: 11, color: T.muted, marginTop: 3 }}>{inc.date}{inc.category ? " · " + inc.category : ""}</div>
+                </div>
+                {editing && editing.id === inc.id ? (
+                  <>
+                    <input autoFocus type="number" value={editing.amount} onChange={e => setEditing({ id: inc.id, amount: e.target.value })}
+                      style={{ width: 80, background: "rgba(14,5,38,0.8)", border: "1px solid " + T.cyan, borderRadius: 10, padding: "6px 8px", color: T.white, fontSize: 14, outline: "none", fontFamily: T.font }} />
+                    <button onClick={() => { const v = toBase(editing.amount); if (v > 0) editIncome(inc.id, v); setEditing(null); }} style={{ background: T.lime, border: "none", borderRadius: 9, width: 30, height: 30, cursor: "pointer", color: "#070312", fontSize: 15, fontWeight: 700 }}>✓</button>
+                    <button onClick={() => setEditing(null)} style={{ background: "rgba(124,77,255,0.1)", border: "1px solid " + T.border, borderRadius: 9, width: 30, height: 30, cursor: "pointer", color: T.muted, fontSize: 14 }}>✕</button>
+                  </>
+                ) : (
+                  <>
+                    <div style={{ fontSize: 15, fontWeight: 700, color: T.lime }}>+{$$(inc.amount)}</div>
+                    <button onClick={() => setEditing({ id: inc.id, amount: String(Math.round(inc.amount * (RATES[CUR] || 1))) })} style={{ background: "rgba(124,77,255,0.1)", border: "1px solid " + T.border, borderRadius: 9, width: 30, height: 30, cursor: "pointer", color: T.cyan, fontSize: 13 }}>✎</button>
+                    <button onClick={() => setConfirm({ msg: T2("delete") + " " + $$(inc.amount) + "?", onYes: () => deleteIncome(inc.id) })} style={{ background: "rgba(255,92,122,0.1)", border: "1px solid rgba(255,92,122,0.3)", borderRadius: 9, width: 30, height: 30, cursor: "pointer", color: T.red, fontSize: 14 }}>🗑</button>
+                  </>
+                )}
+              </div>
+            ))}
+          </div>}
+        </Glass>
+      ) : (
+        <div style={{ textAlign: "center", padding: "24px", color: T.muted }}>
+          <div style={{ fontSize: 44, marginBottom: 12 }}>💰</div>
+          <div style={{ fontSize: 16, fontWeight: 700, color: T.white, marginBottom: 8 }}>{T2("noIncome")}</div>
+          <div style={{ fontSize: 14, lineHeight: 1.7 }}>Tap <strong style={{ color: T.cyan }}>+</strong> · <span style={{ color: T.cyan }}>{goal.title}</span></div>
+        </div>
+      )}
+
+      {/* footer credit */}
+      <div style={{ textAlign: "center", padding: "20px 0 8px", opacity: 0.6 }}>
+        <div className="grad-text" style={{ fontSize: 12, fontFamily: T.display, letterSpacing: 2, fontWeight: 700 }}>MADE BY NASTARZ</div>
+      </div>
+
+      <div style={{ position: "fixed", bottom: "calc(24px + env(safe-area-inset-bottom))", left: 0, right: 0, zIndex: 100, display: "flex", justifyContent: "center", pointerEvents: "none" }}>
+        <button onClick={() => setModal(true)} style={{ pointerEvents: "auto", width: 64, height: 64, borderRadius: "50%", border: "none", background: GRAD_BTN, backgroundSize: "200% auto", color: "#0B0620", fontSize: 32, fontWeight: 700, cursor: "pointer", boxShadow: "0 6px 36px rgba(168,120,255,0.65)", animation: "gradFlow 4s ease infinite", display: "flex", alignItems: "center", justifyContent: "center", lineHeight: 1, paddingBottom: 3 }}>+</button>
+      </div>
+
+      <Confetti show={confetti} />
+      {toast && <div className="float-in" style={{ position: "fixed", bottom: 96, left: "50%", transform: "translateX(-50%)", zIndex: 200, background: "rgba(20,8,46,0.95)", border: `1px solid ${T.cyan}`, borderRadius: 16, padding: "12px 20px", fontSize: 14, fontWeight: 600, color: T.cyan, boxShadow: "0 0 24px rgba(34,229,255,0.4)", whiteSpace: "nowrap", backdropFilter: "blur(10px)" }}>{toast}</div>}
+
+      {modal && <AddModal goal={goal} lang={lang} onAddIncome={addIncome} onAddExpense={addExpense} onClose={() => setModal(false)} />}
+      {menuOpen && <ProfileMenu user={user} setUser={setUser} lang={lang} setLang={setLang} currency={currency} setCurrency={setCurrency} soundEnabled={soundEnabled} setSoundEnabled={setSoundEnabled} unlocked={unlocked} onClose={() => setMenuOpen(false)} onShowAch={() => setAchModal(true)} />}
+      {chat && <CoachChat user={user} lang={lang} goals={goals} netWorth={netWorth} onClose={() => setChat(false)} />}
+      {achModal && <AchievementsModal unlocked={unlocked} lang={lang} onClose={() => setAchModal(false)} />}
+      {planOpen && <PlanScreen user={user} lang={lang} goal={goal} total={total} target={target} days={days} perDay={perDay} netWorth={netWorth}
+        plan={plans[goal.id] || null}
+        setPlan={(updater) => setPlans(p => ({ ...p, [goal.id]: typeof updater === "function" ? updater(p[goal.id] || null) : updater }))}
+        doneTasks={planTasks[goal.id] || {}}
+        setDoneTasks={(updater) => setPlanTasks(pt => ({ ...pt, [goal.id]: typeof updater === "function" ? updater(pt[goal.id] || {}) : updater }))}
+        onClose={() => setPlanOpen(false)} />}
+
+      {confirm && (
+        <div className="fade-in" style={{ position: "fixed", inset: 0, background: "rgba(7,3,18,0.85)", zIndex: 450, display: "flex", alignItems: "center", justifyContent: "center", padding: 24, backdropFilter: "blur(6px)" }}>
+          <div className="dialog-in" style={{ width: "100%", maxWidth: 320, background: "rgba(20,8,46,0.97)", borderRadius: 22, padding: 24, border: "1px solid " + T.border, textAlign: "center" }}>
+            <div style={{ fontSize: 16, fontWeight: 600, lineHeight: 1.6, marginBottom: 22 }}>{confirm.msg}</div>
+            <div style={{ display: "flex", gap: 10 }}>
+              <NeonBtn ghost onClick={() => setConfirm(null)} style={{ flex: 1 }}>{T2("keep")}</NeonBtn>
+              <NeonBtn onClick={() => { confirm.onYes(); setConfirm(null); }} style={{ flex: 1, background: "linear-gradient(120deg,#FF5C7A,#FF3DCB)" }}>{T2("delete")}</NeonBtn>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {delGoalConfirm && (
+        <div className="fade-in" style={{ position: "fixed", inset: 0, background: "rgba(7,3,18,0.85)", zIndex: 450, display: "flex", alignItems: "center", justifyContent: "center", padding: 24, backdropFilter: "blur(6px)" }}>
+          <div className="dialog-in" style={{ width: "100%", maxWidth: 320, background: "rgba(20,8,46,0.97)", borderRadius: 22, padding: 24, border: "1px solid " + T.red, textAlign: "center" }}>
+            <div style={{ fontSize: 30, marginBottom: 10 }}>⚠️</div>
+            <div style={{ fontSize: 17, fontWeight: 700, marginBottom: 6 }}>{T2("delGoalTitle")}</div>
+            <div style={{ fontSize: 14, color: T.muted, lineHeight: 1.6, marginBottom: 22 }}>{T2("delGoalBody")}</div>
+            <div style={{ display: "flex", gap: 10 }}>
+              <NeonBtn ghost onClick={() => setDelGoalConfirm(false)} style={{ flex: 1 }}>{T2("keep")}</NeonBtn>
+              <NeonBtn onClick={deleteGoal} style={{ flex: 1, background: "linear-gradient(120deg,#FF5C7A,#FF3DCB)" }}>{T2("delete")}</NeonBtn>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ═══ ROOT (with persistence + streak + achievement engine) ════════════════ */
+
+function NastarzApp() {
+  const [saved] = useState(() => loadState());
+  const [screen, setScreen] = useState(saved?.user ? "dashboard" : "welcome");
+  const [user, setUser]     = useState(saved?.user || null);
+  const [goals, setGoals]   = useState(saved?.goals || []);
+  const [expenses, setExpenses] = useState(saved?.expenses || []);
+  const [streak, setStreak]   = useState(saved?.streak || 0);
+  const [lastLog, setLastLog] = useState(saved?.lastLog || null);
+  const [unlocked, setUnlocked] = useState(saved?.unlocked || []);
+  const [plans, setPlans] = useState(saved?.plans || {});
+  const [planTasks, setPlanTasks] = useState(saved?.planTasks || {});
+  const [badgeToast, setBadgeToast] = useState(null);
+  const [lang, setLang] = useState(saved?.lang || "en");
+  const [currency, setCurrencyState] = useState(saved?.currency || "USD");
+  const [soundEnabled, setSoundEnabled] = useState(saved?.soundEnabled !== false);
+  const [ratesV, setRatesV] = useState(0);  // bump to force re-render after rates load
+  setCurrency(currency);
+  setSoundOn(soundEnabled);
+
+  useEffect(() => {
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = "https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap";
+    document.head.appendChild(link);
+    fetchRates().then(() => setRatesV(v => v + 1));  // live rates; updates display once loaded
+  }, []);
+
+  // persist everything
+  useEffect(() => { saveState({ user, goals, expenses, streak, lastLog, unlocked, plans, planTasks, lang, currency, soundEnabled }); }, [user, goals, expenses, streak, lastLog, unlocked, plans, planTasks, lang, currency, soundEnabled]);
+
+  // streak engine: update when a new income is logged "today"
+  const totalIncomeCount = goals.reduce((s, g) => s + g.incomes.length, 0);
+  const prevCount = useRef(totalIncomeCount);
+  useEffect(() => {
+    if (totalIncomeCount > prevCount.current) {
+      const t = today();
+      if (lastLog !== t) {
+        const yest = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+        setStreak(s => (lastLog === yest ? s + 1 : 1));
+        setLastLog(t);
+      }
+    }
+    prevCount.current = totalIncomeCount;
+  }, [totalIncomeCount]); // eslint-disable-line
+
+  // achievement engine
+  useEffect(() => {
+    const grandIncome = goals.reduce((s, g) => s + g.incomes.reduce((a, i) => a + i.amount, 0), 0);
+    const grandExpense = expenses.reduce((s, e) => s + e.amount, 0);
+    const allIncomes = goals.flatMap(g => g.incomes);
+    const maxPct = goals.reduce((m, g) => {
+      const tot = g.incomes.reduce((a, i) => a + i.amount, 0);
+      return Math.max(m, (tot / (parseFloat(g.amount) || 1)) * 100);
+    }, 0);
+    const completedGoals = goals.filter(g => g.incomes.reduce((a, i) => a + i.amount, 0) >= (parseFloat(g.amount) || Infinity)).length;
+    const uniqueSources = new Set(allIncomes.map(i => (i.source || "").trim().toLowerCase()).filter(Boolean)).size;
+    const biggestIncome = allIncomes.reduce((m, i) => Math.max(m, i.amount), 0);
+    const expenseCount = expenses.length;
+    const uniqueExpenseCats = new Set(expenses.map(e => e.category)).size;
+    const hours = allIncomes.map(i => new Date(i.id).getHours());
+    const earlyBird = hours.some(h => h >= 4 && h < 8);
+    const nightOwl = hours.some(h => h >= 22 || h < 4);
+    const planTaskCount = Object.values(planTasks || {}).reduce((s, obj) => s + Object.values(obj || {}).filter(Boolean).length, 0);
+    const stats = {
+      totalIncomeCount, streak, maxPct, goalCount: goals.length, netWorth: grandIncome - grandExpense,
+      grandIncome, grandExpense, completedGoals, uniqueSources, biggestIncome,
+      expenseCount, uniqueExpenseCats, earlyBird, nightOwl, planTaskCount,
+    };
+    const newly = ACHIEVEMENTS.filter(a => !unlocked.includes(a.id) && a.check(stats));
+    if (newly.length) {
+      setUnlocked(u => [...u, ...newly.map(a => a.id)]);
+      setBadgeToast(newly[0]);
+      playSound("achievement");
+      setTimeout(() => setBadgeToast(null), 3500);
+    }
+  }, [goals, expenses, streak]); // eslint-disable-line
+
+  return (
+    <div style={{ background: `radial-gradient(ellipse at top, ${T.bg1} 0%, ${T.bg0} 60%)`, minHeight: "100vh", maxWidth: 430, margin: "0 auto", color: T.white, fontFamily: T.font, position: "relative", overflow: "hidden" }}>
+      <GlobalStyle />
+      <Aurora />
+      <Particles />
+      {screen === "welcome" && <Welcome lang={lang} setLang={setLang} onNext={u => { setUser(u); setScreen("goal"); }} />}
+      {screen === "goal" && <GoalForm user={user} lang={lang} first onSave={g => { setGoals([g]); setScreen("dashboard"); }} />}
+      {screen === "addGoal" && <GoalForm user={user} lang={lang} onSave={g => { setGoals(gs => [...gs, g]); setScreen("dashboard"); }} onCancel={() => setScreen("dashboard")} />}
+      {screen === "dashboard" && <Dashboard user={user} setUser={setUser} lang={lang} setLang={setLang} currency={currency} setCurrency={setCurrencyState} soundEnabled={soundEnabled} setSoundEnabled={setSoundEnabled} goals={goals} setGoals={setGoals} expenses={expenses} setExpenses={setExpenses} streak={streak} unlocked={unlocked} plans={plans} setPlans={setPlans} planTasks={planTasks} setPlanTasks={setPlanTasks} onAddGoal={() => setScreen("addGoal")} />}
+
+      {/* achievement unlock toast */}
+      {badgeToast && (
+        <div className="bounce-in" style={{ position: "fixed", top: 70, left: "50%", transform: "translateX(-50%)", zIndex: 500, background: "rgba(20,8,46,0.97)", border: `1px solid ${T.amber}`, borderRadius: 18, padding: "14px 22px", display: "flex", alignItems: "center", gap: 12, boxShadow: "0 0 30px rgba(255,193,92,0.5)", maxWidth: 340 }}>
+          <div style={{ fontSize: 34, animation: "wiggle .5s ease 3" }}>{badgeToast.icon}</div>
+          <div>
+            <div style={{ fontSize: 11, color: T.amber, textTransform: "uppercase", letterSpacing: 1, fontWeight: 700 }}>{tr("achUnlocked", lang)}</div>
+            <div style={{ fontSize: 15, fontWeight: 700 }}>{badgeToast.name}</div>
+            <div style={{ fontSize: 12, color: T.muted }}>{badgeToast.desc}</div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+
+const root = ReactDOM.createRoot(document.getElementById("root"));
+root.render(<NastarzApp />);
+</script>
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => { navigator.serviceWorker.register("/sw.js").catch(() => {}); });
+  }
+</script>
+</body>
+</html>
